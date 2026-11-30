@@ -13,6 +13,20 @@ export default defineConfig(({ mode }) => {
   // 目标为已做反向代理的 nginx（如 172.16.0.58）时保留前缀原样转发。
   const bareBackend = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(server)
   const port = Number(env.VITE_APP_PORT || 1024)
+  // 生产环境 VITE_APP_BASE_API 为空：不能生成空 key 的代理规则，
+  // 否则 preview 会把所有静态资源请求也转发到后端，页面打不开。
+  const baseApi = (env.VITE_APP_BASE_API || '').trim()
+  const proxy = {}
+  if (baseApi) {
+    proxy[baseApi] = {
+      target: server,
+      changeOrigin: true,
+      ws: true,
+      rewrite: bareBackend
+        ? (p) => p.replace(new RegExp('^' + baseApi), '')
+        : undefined
+    }
+  }
   return {
     base: '/',
     // 按端口隔离预构建缓存：同时启动多个 dev server 时不会互相覆盖 deps，
@@ -37,16 +51,7 @@ export default defineConfig(({ mode }) => {
       open: false,
       // 预转换所有视图，首次进入动态路由页面时不再触发新的依赖优化
       warmup: { clientFiles: ['./src/views/**/*.vue'] },
-      proxy: {
-        [env.VITE_APP_BASE_API]: {
-          target: server,
-          changeOrigin: true,
-          ws: true,
-          rewrite: bareBackend
-            ? (path) => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')
-            : undefined
-        }
-      }
+      proxy
     },
     build: {
       chunkSizeWarningLimit: 1500
