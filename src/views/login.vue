@@ -1,8 +1,8 @@
 <template>
   <div class="login-shell">
-    <!-- 全屏背景（替换 public/login-bg.jpg 即可换肤） -->
+    <!-- 全屏背景：纯 CSS 渐变，不依赖任何业务图片 -->
     <div class="bg-slides">
-      <div class="bg-slide active" style="background-image: url(/login-bg.jpg)" />
+      <div class="bg-slide active" />
       <div class="bg-mask" />
     </div>
 
@@ -126,18 +126,19 @@ async function handleLogin() {
   color: var(--login-text);
 }
 
-/* ---------- 背景轮播 ---------- */
+/* ---------- 背景：通用渐变，可按品牌色自行替换 ---------- */
 .bg-slides { position: absolute; inset: 0; z-index: 0; }
 .bg-slide {
   position: absolute; inset: 0;
-  background-size: cover; background-position: center;
-  opacity: 0; transform: scale(1.06);
-  transition: opacity 1.4s ease, transform 8s linear;
+  background:
+    radial-gradient(circle at 18% 28%, rgba(59, 130, 246, .38), transparent 42%),
+    radial-gradient(circle at 82% 68%, rgba(14, 165, 233, .28), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(30, 64, 175, .35), transparent 55%),
+    linear-gradient(135deg, #0b1a33 0%, #102a4c 55%, #0d3b5e 100%);
 }
-.bg-slide.active { opacity: 1; transform: scale(1); }
 .bg-mask {
   position: absolute; inset: 0;
-  background: linear-gradient(100deg, rgba(12, 26, 51, .72) 0%, rgba(15, 33, 61, .48) 45%, rgba(12, 26, 51, .30) 100%);
+  background: linear-gradient(100deg, rgba(9, 18, 38, .35) 0%, rgba(9, 18, 38, .12) 55%, rgba(9, 18, 38, .28) 100%);
 }
 
 /* ---------- 顶部 ---------- */
