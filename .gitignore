@@ -1,0 +1,79 @@
+# ===== 依赖 =====
+node_modules/
+.pnpm-store/
+
+# ===== 构建产物 =====
+# 说明：master 历史上把 dist/ 一并提交了；本分支起改为源码分支，构建产物不入库。
+# 构建请照常输出到 dist/ 或 .preview-dist/，两者都已忽略。
+dist/
+.preview-dist/
+*.local
+
+# ===== 日志与临时文件 =====
+*.log
+npm-debug.log*
+yarn-error.log*
+.tmp/
+.vite/
+
+# ===== AI 验收脚本与报告（仅本地留档，不入库）=====
+test-*.cjs
+test_*.cjs
+verify-merge.cjs
+shot-*.cjs
+probe-*.cjs
+*-report.json
+页面测试报告.html
+
+# ===== 本机启动脚本 =====
+start_detached.py
+一键启动.bat
+vite-out.log
+vite-err.log
+
+# ===== 测试与验证产物（一次性脚本，不入库）=====
+verify-*.cjs
+verify_*.cjs
+compare-*.cjs
+compare_*.cjs
+repro-*.cjs
+repro_*.cjs
+audit-*.cjs
+audit_*.cjs
+probe_*.cjs
+shot_*.cjs
+check-*.cjs
+check_*.py
+diag_*.py
+probe_*.py
+ssh_*.py
+*检查报告*.md
+*测试报告*.html
+
+# 验证截图与临时录屏（只限仓库根目录，避免误伤 public/ 与 src/assets）
+/*.png
+/*.jpg
+/*.jpeg
+
+# 压缩包与备份副本
+*.zip
+*.tar.gz
+*.rar
+*.bak
+
+# ===== 编辑器 / 系统 =====
+# .idea/ 项目配置按要求入库（不忽略）
+.DS_Store
+Thumbs.db
+*.swp
+
+# ===== 本次补充：根目录验证结果 / 临时脚本产物（不入库）=====
+/verify-*.txt
+/*-result.txt
+/local-*.txt
+/online-*.txt
+/online-*.css
+/online-*.js
+/ai-widget.js
+/preview-server.js
+vite.config.js.timestamp-*.mjs

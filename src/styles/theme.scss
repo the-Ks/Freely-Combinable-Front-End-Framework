@@ -1,0 +1,608 @@
+@use 'sass:math';
+
+/* ================= 主题令牌：三条独立轴 =================
+   配色 palette —— 主色 / 中性色 / 8 个色块 / 图表色 / 头图与登录页的明暗
+   字体 font    —— 正文 / 标题 / 数字三档字族
+   形态 skin    —— 圆角 / 投影质感 / 背景纹样 / 面板装饰
+
+   三条轴各自发一组 CSS 变量，互不覆盖，所以可以任意组合：
+     html[data-palette='tech'] + html[data-font='serif'] + html[data-skin='literati']
+   组合出来是「深空蓝的色 + 宋体 + 直角宣纸线」，不会互相打架。
+   具体装饰线（扫描线 / 草色微光 / 界格）在 index.scss 的「形态细节层」里按 data-skin 挂。 */
+
+html:root {
+  --ui-font-scale: 1.12;
+  --retire-ease: cubic-bezier(.22, .61, .36, 1);
+  /* 底白压暗后，投影需相应加深，卡片才浮得起来（老人对边缘的敏感度更低，边界必须清楚） */
+  --retire-shadow-sm: 0 2px 9px rgba(31, 52, 84, .085);
+  --retire-shadow-md: 0 10px 24px rgba(31, 52, 84, .13);
+  /* 图标色块的投影：中性深灰，不跟着某个色走（每块用自己的色发光会让一屏 8 色显脏） */
+  --retire-icon-shadow: 0 6px 14px rgba(23, 32, 56, .13);
+
+  /* ---- 字族库：字体轴从里面挑，预览卡也直接用这些变量，不必再抄一遍字体栈 ---- */
+  --retire-family-rounded: 'Resource Han Rounded CN', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --retire-family-grotesk: 'HarmonyOS Sans SC', 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  --retire-family-serif: 'Songti SC', 'STSong', 'SimSun', 'Noto Serif SC', serif;
+  --retire-family-kai: 'Kaiti SC', 'KaiTi', 'STKaiti', '楷体', serif;
+  --retire-family-mono: ui-monospace, 'Cascadia Mono', 'Consolas', 'Menlo', monospace;
+  --retire-family-georgia: 'Georgia', 'Times New Roman', serif;
+
+  /* ---- 形态兜底（skin 会覆盖） ---- */
+  --retire-panel-radius: 12px;
+  --retire-tile-radius: 14px;
+  --retire-icon-radius: 20px;
+  --retire-icon-radius-sm: 15px;
+  --retire-ui-radius: 8px;
+  --retire-ui-radius-sm: 6px;
+  --retire-panel-border-color: #eef0f4;
+  --retire-panel-shadow: var(--retire-shadow-sm);
+  --retire-decor: none;
+}
+
+/* 把 mix() 算出来的小数通道压回整数。
+   新版 Sass 遇到非整数通道会输出 rgb(37.31%, 43.43%, ...) 这种百分比写法，
+   页面 JS（ECharts / 自己拼 rgba）只认 #hex 或 rgb(整数)，所以这里统一成整数 */
+@function retire-rgb($c) {
+  @return rgb(math.round(red($c)), math.round(green($c)), math.round(blue($c)));
+}
+@function retire-fade($c, $a) {
+  @return rgba(math.round(red($c)), math.round(green($c)), math.round(blue($c)), $a);
+}
+
+/* ================= 配色表 =================
+   palette = 8 个色块的颜色，每套配色自己一组（不是同一色的深浅）。可以是单色，
+   也可以写成 (浅, 深) 的渐变对；同一套 palette 必须统一用同一种写法。
+   tone-fg = 这 8 块上的字形色（深色块配白字，浅色块配深墨字）。
+   hero = 头图与登录页的明暗变体：dark-classic / tech / nature / ink / light。
+   chart-shade = 图表色压暗幅度：底色越浅、色块越淡，压得越多，柱形才分得开。 */
+$retire-palettes: (
+  /* ---------- 原版：改造前那套色值，逐值未改 ---------- */
+  'classic': (
+    primary: #9d2235, dark: #7e1b2a, fg: #ffffff, surface: #f7f6f5,
+    bg: #e9e8e7, surface2: #e6e5e4, border: #d3d1cf, border-strong: #b2b0ae,
+    text1: #1b2334, text2: #676f7c, text3: #808896,
+    hover-bg: #e6e5e4, hover-edge: #dde3ec, row-hover: #f1f0f0,
+    tone-fg: #ffffff,
+    palette: (
+      (#3b82f6, #2563eb), (#10b981, #059669), (#8b5cf6, #6d28d9), (#f59e0b, #d97706),
+      (#ef4444, #dc2626), (#06b6d4, #0891b2), (#ec4899, #db2777), (#6366f1, #4f46e5)
+    ),
+    sidebar: (bg: #7c1222, logo: #650e1b, text: #f0dddf, active: #ffd04b, active-bg: transparent),
+    hero: dark-classic, chart-shade: 0%
+  ),
+
+  /* ---------- 深空蓝：冷底 + 深空头图 + 深色玻璃登录 ---------- */
+  'tech': (
+    primary: #0f6fe0, dark: #0b54ad, fg: #ffffff, surface: #f6f7f6,
+    bg: #e7e8e7, surface2: #e5e5e4, border: #d1d2d0, border-strong: #b0b1af,
+    text1: #0c1c30, text2: #4d5b6f, text3: #7a899e,
+    hover-bg: #e5e5e4, hover-edge: #8fb9ec, row-hover: #f0f1f0,
+    tone-fg: #ffffff,
+    palette: (#0f6fe0, #0a8aa8, #3d5ce0, #0d8f7a, #6d5ae0, #147cc4, #1f8fb0, #4a6bd8),
+    sidebar: (bg: #0a1e33, logo: #071628, text: #a9c6e3, active: #7ee7ff, active-bg: rgba(18, 194, 233, .26)),
+    hero: tech, chart-shade: 10%
+  ),
+
+  /* ---------- 山野绿：草木多色 + 暖白纸面 ---------- */
+  'nature': (
+    primary: #4f7a52, dark: #3a5f3e, fg: #ffffff, surface: #f5f7f4,
+    bg: #e7e8e5, surface2: #e5e6e1, border: #d2d2cc, border-strong: #b1b1aa,
+    text1: #24291f, text2: #5c6352, text3: #848a7b,
+    hover-bg: #e5e6e1, hover-edge: #a9bd9d, row-hover: #f0f1ee,
+    tone-fg: #1f2418,
+    palette: (#8fae8b, #b3c08a, #c9a184, #a9b87c, #7fa294, #d6b48f, #9fb8c4, #c3a887),
+    sidebar: (bg: #33402f, logo: #2a3527, text: #d3ddc9, active: #eaf5dd, active-bg: rgba(143, 174, 139, .30)),
+    hero: nature, chart-shade: 26%
+  ),
+
+  /* ---------- 宣纸墨：米黄纸质 + 淡彩 + 朱砂点缀 ---------- */
+  'ink': (
+    primary: #3d4a52, dark: #2b363c, fg: #f7f3e8, surface: #fbf8f1,
+    bg: #f4efe4, surface2: #ece6d8, border: #ddd5c3, border-strong: #c9bfa9,
+    text1: #2a251f, text2: #5c554a, text3: #8b8375,
+    hover-bg: #ece6d8, hover-edge: #b8ab90, row-hover: #f8f4ea,
+    tone-fg: #2a251f,
+    palette: (#9fb0b8, #c9a184, #d9c37e, #9db4c7, #c99aa2, #a8c0b0, #b8b3ab, #c2a09a),
+    sidebar: (bg: #2f2a24, logo: #26221d, text: #d8cfbd, active: #f3e6c8, active-bg: rgba(166, 58, 74, .26)),
+    hero: ink, chart-shade: 36%
+  ),
+
+  /* ---------- 雾霭灰：莫兰迪多色 ---------- */
+  'mist': (
+    primary: #7e9cb5, dark: #587087, fg: #16212b, surface: #f6f6f5,
+    bg: #e8e8e7, surface2: #e5e5e3, border: #d2d2cf, border-strong: #b1b1ae,
+    text1: #1f2a37, text2: #57606d, text3: #7f8896,
+    hover-bg: #e5e5e3, hover-edge: #c9d6e2, row-hover: #f1f1ef,
+    tone-fg: #16212b,
+    palette: (#7e9cb5, #a8889a, #8fa693, #b09a7d, #8a8ab0, #6f9a9e, #b18f8f, #93a0b8),
+    sidebar: (bg: #33424f, logo: #2a3641, text: #cfd8e0, active: #ffffff, active-bg: rgba(126, 156, 181, .38)),
+    hero: light, chart-shade: 12%
+  ),
+
+  /* ---------- 学院蓝：门户感，规整克制 ---------- */
+  'ocean': (
+    primary: #1652d8, dark: #1246bc, fg: #ffffff, surface: #f4f7f7,
+    bg: #e6e9e9, surface2: #e3e6e6, border: #cfd2d3, border-strong: #aeb1b2,
+    text1: #16233a, text2: #5d6b82, text3: #7c899e,
+    hover-bg: #e3e6e6, hover-edge: #c3d4f0, row-hover: #eff1f1,
+    tone-fg: #ffffff,
+    palette: (#1652d8, #2f7fe0, #0ea5c4, #3f5fd0, #0f8fb0, #5b8ce8, #1d6fb8, #6a7ff0),
+    sidebar: (bg: #132b4a, logo: #0e1a2c, text: #c3cfdf, active: #eaf2ff, active-bg: rgba(43, 99, 214, .42)),
+    hero: light, chart-shade: 10%
+  ),
+
+  /* ================= 华为色卡系列（按色系各取代表色） ================= */
+
+  /* ---------- 破晓墨：破晓金黑 #4A3A26，暖黑沉金 ---------- */
+  'dawn': (
+    primary: #4a3a26, dark: #3d3020, fg: #ffffff, surface: #f9f6f3,
+    bg: #ebe7e4, surface2: #e9e5df, border: #d6d1ca, border-strong: #b6b0a8,
+    text1: #191717, text2: #464548, text3: #75747a,
+    hover-bg: #e9e5df, hover-edge: #a8a097, row-hover: #f4f0ed,
+    tone-fg: #ffffff,
+    palette: (#211f1d, #2b2028, #3d3020, #4a3a26, #54575b, #6f5744, #7d7a72, #8f8b82),
+    sidebar: (bg: #211a11, logo: #1a140d, text: #dad8d4, active: #faf9f8, active-bg: rgba(74, 58, 38, .30)),
+    hero: light, chart-shade: 8%
+  ),
+
+  /* ---------- 晨曦金：可可茶金 #B09572，暖金纸面 ---------- */
+  'gold': (
+    primary: #b09572, dark: #907a5d, fg: #2a2018, surface: #faf6f2,
+    bg: #ece7e3, surface2: #eae4de, border: #d7d1c8, border-strong: #b7b0a5,
+    text1: #272321, text2: #534f52, text3: #7f7d81,
+    hover-bg: #eae4de, hover-edge: #d9ccbb, row-hover: #f4f0ec,
+    tone-fg: #2a2018,
+    palette: (#d9b98a, #d3b98f, #dcb0a2, #d8b473, #c8a15c, #b89a6a, #b09572, #b9b3a8),
+    sidebar: (bg: #4f4333, logo: #3e3428, text: #efeae3, active: #faf9f7, active-bg: rgba(176, 149, 114, .30)),
+    hero: light, chart-shade: 32%
+  ),
+
+  /* ---------- 马鞍棕：马鞍棕 #8A6340，皮革暖棕 ---------- */
+  'brown': (
+    primary: #8a6340, dark: #715134, fg: #ffffff, surface: #faf6f2,
+    bg: #ece7e3, surface2: #eae4de, border: #d7d1c8, border-strong: #b7afa5,
+    text1: #221c1a, text2: #4d494c, text3: #7c787c,
+    hover-bg: #eae4de, hover-edge: #c7b4a3, row-hover: #f5f0ec,
+    tone-fg: #ffffff,
+    palette: (#c08a45, #b09572, #a8865c, #9c7248, #8a6340, #8b5f38, #7a5a44, #6f5744),
+    sidebar: (bg: #3e2d1d, logo: #2f2216, text: #e8e0d9, active: #f8f6f4, active-bg: rgba(138, 99, 64, .30)),
+    hero: light, chart-shade: 26%
+  ),
+
+  /* ---------- 寰宇红：寰宇红 #8C2B2B，低明度砖红 ---------- */
+  'red': (
+    primary: #8c2b2b, dark: #732323, fg: #ffffff, surface: #f9f6f4,
+    bg: #ebe7e5, surface2: #e9e4e0, border: #d6d1cb, border-strong: #b5b0a9,
+    text1: #221517, text2: #4d4349, text3: #7b727a,
+    hover-bg: #e9e4e0, hover-edge: #c89999, row-hover: #f4f0ee,
+    tone-fg: #ffffff,
+    palette: (#6e2222, #7d2a2a, #8c2b2b, #97302e, #a33a38, #b04a44, #bd5a52, #c96a60),
+    sidebar: (bg: #3f1313, logo: #2f0e0e, text: #e8d5d5, active: #f8f2f2, active-bg: rgba(140, 43, 43, .30)),
+    hero: light, chart-shade: 6%
+  ),
+
+  /* ---------- 丹霞橙：丹霞橙 #B8562F，赤茶暖橘 ---------- */
+  'orange': (
+    primary: #b8562f, dark: #974727, fg: #ffffff, surface: #faf6f3,
+    bg: #ece7e4, surface2: #eae4df, border: #d7d1ca, border-strong: #b6b0a8,
+    text1: #281b18, text2: #53484a, text3: #7f767b,
+    hover-bg: #eae4df, hover-edge: #ddae9b, row-hover: #f4f0ed,
+    tone-fg: #2a1811,
+    palette: (#c06b32, #b45b34, #d97a45, #d97a3f, #dd7f5f, #e07a2e, #c98f76, #b8562f),
+    sidebar: (bg: #532715, logo: #3f1d0f, text: #f1ddd5, active: #fbf5f3, active-bg: rgba(184, 86, 47, .30)),
+    hero: light, chart-shade: 18%
+  ),
+
+  /* ---------- 樱玫粉：樱玫红 #D4757F，低饱和粉 ---------- */
+  'pink': (
+    primary: #d4757f, dark: #ae6068, fg: #35191e, surface: #faf6f5,
+    bg: #ebe7e6, surface2: #e9e4e2, border: #d6d1cd, border-strong: #b5b0ac,
+    text1: #2c1f23, text2: #564c53, text3: #827a83,
+    hover-bg: #e9e4e2, hover-edge: #eabdc2, row-hover: #f4f0ef,
+    tone-fg: #3a1f24,
+    palette: (#efc6cd, #f0c2c9, #e5b7c4, #e2b4bd, #e2a8b4, #d9a0ac, #e78a9a, #d4757f),
+    sidebar: (bg: #5f3539, logo: #48282b, text: #f6e3e5, active: #fcf7f8, active-bg: rgba(212, 117, 127, .30)),
+    hero: light, chart-shade: 34%
+  ),
+
+  /* ---------- 罗兰紫：罗兰紫 #7D6B93，淡藕紫 ---------- */
+  'purple': (
+    primary: #7d6b93, dark: #675879, fg: #ffffff, surface: #f7f6f8,
+    bg: #e9e8ea, surface2: #e5e5e7, border: #d1d1d4, border-strong: #b0b0b4,
+    text1: #201e26, text2: #4d4a54, text3: #7a7884,
+    hover-bg: #e5e5e7, hover-edge: #c1b8cb, row-hover: #f1f0f2,
+    tone-fg: #1e1728,
+    palette: (#b3a1c4, #a9a2bd, #b98eb8, #a08ec0, #9a86b8, #8f7bb0, #7c6b96, #7d6b93),
+    sidebar: (bg: #383042, logo: #2a2332, text: #e5e1e9, active: #f7f6f9, active-bg: rgba(125, 107, 147, .30)),
+    hero: light, chart-shade: 24%
+  ),
+
+  /* ---------- 深海蓝：深海蓝 #2B4A68，藏青雾蓝 ---------- */
+  'blue': (
+    primary: #2b4a68, dark: #233d55, fg: #ffffff, surface: #f5f7f6,
+    bg: #e7e8e8, surface2: #e4e6e5, border: #d1d2d1, border-strong: #b0b1b0,
+    text1: #151920, text2: #44464f, text3: #73757f,
+    hover-bg: #e4e6e5, hover-edge: #99a8b7, row-hover: #f0f1f0,
+    tone-fg: #ffffff,
+    palette: (#6f8fb0, #4a7fa8, #3f6a9e, #3a5f86, #4c6580, #2b4a68, #2f4a6b, #4a6f9e),
+    sidebar: (bg: #13212f, logo: #0e1822, text: #d5dbe1, active: #f2f4f6, active-bg: rgba(43, 74, 104, .30)),
+    hero: light, chart-shade: 16%
+  ),
+
+  /* ---------- 雅川青：雅川青 #4E7D78，华为标志青绿 ---------- */
+  'teal': (
+    primary: #4e7d78, dark: #406762, fg: #ffffff, surface: #f5f7f4,
+    bg: #e7e9e5, surface2: #e4e6e1, border: #d1d2cd, border-strong: #b1b1ab,
+    text1: #1a2022, text2: #484d52, text3: #777a82,
+    hover-bg: #e4e6e1, hover-edge: #aac1be, row-hover: #eff1ee,
+    tone-fg: #ffffff,
+    palette: (#6fa79e, #6d8f74, #4c8b86, #4e7d78, #4f7a72, #3f7d8c, #3c5c4a, #2f6b5b),
+    sidebar: (bg: #233836, logo: #1a2a29, text: #dce5e4, active: #f4f7f7, active-bg: rgba(78, 125, 120, .30)),
+    hero: light, chart-shade: 14%
+  ),
+
+  /* ---------- 翡冷翠：翡冷翠 #2F6B5B，墨绿山林 ---------- */
+  'green': (
+    primary: #2f6b5b, dark: #27584b, fg: #ffffff, surface: #f5f7f4,
+    bg: #e7e9e5, surface2: #e5e6e0, border: #d2d2cb, border-strong: #b1b1a9,
+    text1: #151e1e, text2: #444a4f, text3: #73787f,
+    hover-bg: #e5e6e0, hover-edge: #9bb8b0, row-hover: #f0f1ed,
+    tone-fg: #17251b,
+    palette: (#a8d0b8, #7fa87e, #7fa86b, #7e9b6a, #6f9a76, #5c8f6b, #4f7a5e, #5f7d63),
+    sidebar: (bg: #153029, logo: #0f231e, text: #d5e1de, active: #f3f6f5, active-bg: rgba(47, 107, 91, .30)),
+    hero: light, chart-shade: 22%
+  )
+);
+
+/* ================= 形态表 =================
+   只管「形状与质感」，不带任何颜色：描边、投影、底纹里的颜色都引用当前配色的
+   --retire-glow-rgb，所以换成任何配色，装饰都自动跟着变色，不会出现「科技蓝的网格配草绿卡片」。 */
+$retire-skins: (
+  'plain': (
+    panel-radius: 12px, tile-radius: 14px, icon-radius: 20px, icon-radius-sm: 15px,
+    ui-radius: 8px, ui-radius-sm: 6px,
+    shadow: soft, decor: none
+  ),
+  'tech': (
+    panel-radius: 6px, tile-radius: 8px, icon-radius: 8px, icon-radius-sm: 8px,
+    ui-radius: 4px, ui-radius-sm: 3px,
+    shadow: glow, decor: grid
+  ),
+  'organic': (
+    panel-radius: 18px, tile-radius: 22px, icon-radius: 50%, icon-radius-sm: 50%,
+    ui-radius: 10px, ui-radius-sm: 8px,
+    shadow: soft, decor: organic
+  ),
+  'literati': (
+    panel-radius: 2px, tile-radius: 3px, icon-radius: 3px, icon-radius-sm: 3px,
+    ui-radius: 2px, ui-radius-sm: 2px,
+    shadow: none, decor: paper
+  )
+);
+
+/* ================= 字体表 =================
+   三档字族：正文 / 标题 / 数字。数字单独一档是为了让科技风用等宽、古风用 Georgia，
+   其余风格数字直接跟正文，不为切换而切换。 */
+$retire-fonts: (
+  'rounded': (
+    font: unquote("var(--retire-family-rounded)"),
+    font-title: unquote("var(--retire-family-rounded)"),
+    font-num: unquote("var(--retire-family-rounded)"),
+    title-ls: .2px, num-ls: 0
+  ),
+  'grotesk': (
+    font: unquote("var(--retire-family-grotesk)"),
+    font-title: unquote("var(--retire-family-grotesk)"),
+    font-num: unquote("var(--retire-family-mono)"),
+    title-ls: .4px, num-ls: .5px
+  ),
+  'serif': (
+    font: unquote("var(--retire-family-serif)"),
+    font-title: unquote("var(--retire-family-serif)"),
+    font-num: unquote("var(--retire-family-georgia)"),
+    title-ls: 2px, num-ls: 0
+  ),
+  'kai': (
+    font: unquote("var(--retire-family-kai)"),
+    font-title: unquote("var(--retire-family-kai)"),
+    font-num: unquote("var(--retire-family-georgia)"),
+    title-ls: .8px, num-ls: 0
+  )
+);
+
+/* ================= 配色：只发颜色 ================= */
+@mixin retire-palette($p) {
+  $primary: map-get($p, primary);
+  $dark: map-get($p, dark);
+  $fg: map-get($p, fg);
+  /* 派生浅色的混合基色：用本套配色的 surface，不用纯白。
+     原来按 #fff 混出来的浅色放在暖米白底上会显出一块冷白，像补丁 */
+  $surface: map-get($p, surface);
+  $toneFg: map-get($p, tone-fg);
+  $palette: map-get($p, palette);
+  $sb: map-get($p, sidebar);
+  $hero: map-get($p, hero);
+  $chartShade: map-get($p, chart-shade);
+  /* 装饰用的第二色：取第 4 个色块，做有机柔光的暖调那一团 */
+  $accent: nth($palette, 4);
+  @if type-of(nth($palette, 4)) == list {
+    $accent: nth(nth($palette, 4), 1);
+  }
+
+  --retire-primary: #{$primary};
+  --retire-primary-dark: #{$dark};
+  --retire-primary-light: #{retire-rgb(mix($surface, $primary, 90%))};
+  /* 文本/链接专用主色：比填充色深一档，浅主色在白底上也能读 */
+  --retire-primary-text: #{retire-rgb(mix(#000, $primary, 24%))};
+  --retire-primary-fg: #{$fg};
+  /* rgb 分量，供 rgb(var(--retire-glow-rgb) / .12) 这类叠加使用 */
+  --retire-glow-rgb: #{math.round(red($primary))} #{math.round(green($primary))} #{math.round(blue($primary))};
+  --retire-accent-rgb: #{math.round(red($accent))} #{math.round(green($accent))} #{math.round(blue($accent))};
+
+  --retire-bg: #{map-get($p, bg)};
+  --retire-surface: #{map-get($p, surface)};
+  --retire-surface-2: #{map-get($p, surface2)};
+  --retire-border: #{map-get($p, border)};
+  --retire-border-strong: #{map-get($p, border-strong)};
+  --retire-text-1: #{map-get($p, text1)};
+  --retire-text-2: #{map-get($p, text2)};
+  --retire-text-3: #{map-get($p, text3)};
+
+  --retire-hover-bg: #{map-get($p, hover-bg)};
+  --retire-hover-edge: #{map-get($p, hover-edge)};
+  --retire-row-hover: #{map-get($p, row-hover)};
+
+  /* ---- 8 个色块 ---- */
+  @for $i from 1 through 8 {
+    $c: nth($palette, $i);
+    $base: $c;
+    $deep: $c;
+    @if type-of($c) == list {
+      $base: nth($c, 1);
+      $deep: nth($c, 2);
+    } @else {
+      $deep: mix(#000, $c, 14%);
+    }
+    --retire-tone-#{$i}: #{retire-rgb($base)};
+    --retire-tone-#{$i}-deep: #{retire-rgb($deep)};
+    --retire-tone-#{$i}-fg: #{$toneFg};
+    /* 同一个色的极淡版本：做底色标签（名次、状态点）用，深浅自动成对 */
+    --retire-tone-#{$i}-soft: #{retire-rgb(mix($surface, $base, 86%))};
+    /* 图表色：色块色再压暗一档，白底上柱形/折线才够清楚 */
+    --retire-chart-#{$i}: #{retire-rgb(mix(#000, $base, $chartShade))};
+  }
+  --retire-chart-neutral: #{retire-rgb(mix($surface, mix(#000, $primary, 30%), 42%))};
+  --retire-icon-fg: #{$toneFg};
+  @if $toneFg == #ffffff {
+    --retire-on-tone-shadow: 0 1px 2px rgba(16, 24, 40, .22);
+  } @else {
+    --retire-on-tone-shadow: none;
+  }
+
+  /* ---- 侧栏（保留能力，当前顶部导航形态下不显示） ---- */
+  --retire-sidebar-bg: #{map-get($sb, bg)};
+  --retire-sidebar-logo-bg: #{map-get($sb, logo)};
+  --retire-sidebar-text: #{map-get($sb, text)};
+  --retire-sidebar-active: #{map-get($sb, active)};
+  --retire-sidebar-active-bg: #{map-get($sb, active-bg)};
+
+  /* ---- 头图（工作台顶部欢迎条） ---- */
+  @if $hero == 'dark-classic' {
+    /* 原版：深蓝紫 → 暗红，白字（与改造前逐值一致） */
+    --retire-hero-bg: linear-gradient(120deg, #26324f 0%, #3b2a3c 55%, #8b1c2c 100%);
+    --retire-hero-text: #ffffff;
+    --retire-hero-sub: rgba(255, 255, 255, .72);
+    --retire-hero-tag-bg: rgba(255, 255, 255, .16);
+    --retire-hero-tag-fg: #d7f5e3;
+    --retire-hero-line: rgba(255, 255, 255, .18);
+    --retire-hero-accent: #ffd066;
+    --retire-hero-border: transparent;
+    --retire-hero-shadow: 0 10px 26px rgba(38, 50, 79, .18);
+  } @else if $hero == 'tech' {
+    /* 深空底 + 青色网格 + 顶边高光 */
+    --retire-hero-bg:
+      linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 42%),
+      repeating-linear-gradient(0deg, rgba(120, 200, 255, .09) 0 1px, transparent 1px 22px),
+      repeating-linear-gradient(90deg, rgba(120, 200, 255, .09) 0 1px, transparent 1px 22px),
+      linear-gradient(112deg, #071a30 0%, #0b2b4d 52%, #06364a 100%);
+    --retire-hero-text: #eaf6ff;
+    --retire-hero-sub: rgba(190, 222, 245, .74);
+    --retire-hero-tag-bg: rgba(18, 194, 233, .16);
+    --retire-hero-tag-fg: #7ee7ff;
+    --retire-hero-line: rgba(120, 200, 255, .24);
+    --retire-hero-accent: #34e0ff;
+    --retire-hero-border: rgba(120, 200, 255, .18);
+    --retire-hero-shadow: 0 12px 30px rgba(6, 26, 48, .28);
+  } @else if $hero == 'nature' {
+    /* 米白到浅草的渐变，右下带一点陶土暖光 */
+    --retire-hero-bg:
+      radial-gradient(58% 120% at 94% 4%, rgba(168, 113, 79, .16), transparent 62%),
+      linear-gradient(112deg, #fbfaf4 0%, #eef2e2 100%);
+    --retire-hero-text: #2b3226;
+    --retire-hero-sub: #5f6a54;
+    --retire-hero-tag-bg: #e3ebd6;
+    --retire-hero-tag-fg: #3a5f3e;
+    --retire-hero-line: #d6ddc6;
+    --retire-hero-accent: #a8714f;
+    --retire-hero-border: #e3e5d8;
+    --retire-hero-shadow: 0 2px 10px rgba(60, 80, 50, .06);
+  } @else if $hero == 'ink' {
+    /* 宣纸面 + 右上一点朱砂晕 */
+    --retire-hero-bg:
+      radial-gradient(78% 120% at 100% 0%, rgba(166, 58, 74, .08), transparent 60%),
+      linear-gradient(180deg, #fbf8ef 0%, #f2ecdd 100%);
+    --retire-hero-text: #2a251f;
+    --retire-hero-sub: #6b6154;
+    --retire-hero-tag-bg: rgba(166, 58, 74, .10);
+    --retire-hero-tag-fg: #8c2f24;
+    --retire-hero-line: #d8ceba;
+    --retire-hero-accent: #a63a4a;
+    --retire-hero-border: #ddd3bf;
+    --retire-hero-shadow: none;
+  } @else {
+    /* 浅色通用：白 → 主题浅色，两团镜像柔光（左上 / 右下），上下左右都不偏重 */
+    --retire-hero-bg:
+      radial-gradient(90% 140% at 6% -18%, #{retire-fade($primary, .14)}, transparent 62%),
+      radial-gradient(80% 130% at 94% 118%, #{retire-fade($primary, .11)}, transparent 60%),
+      linear-gradient(115deg, #ffffff 0%, #{retire-rgb(mix(#fff, $primary, 88%))} 100%);
+    --retire-hero-text: #{map-get($p, text1)};
+    --retire-hero-sub: #{map-get($p, text2)};
+    --retire-hero-tag-bg: #{retire-rgb(mix(#fff, $primary, 88%))};
+    --retire-hero-tag-fg: #{retire-rgb(mix(#000, $primary, 30%))};
+    --retire-hero-line: #{map-get($p, border-strong)};
+    --retire-hero-accent: #{retire-rgb(mix(#000, $primary, 30%))};
+    --retire-hero-border: #{map-get($p, border)};
+    --retire-hero-shadow: var(--retire-shadow-sm);
+  }
+
+  /* ---- 登录页 ---- */
+  @if $hero == 'dark-classic' {
+    --retire-login-mask: linear-gradient(100deg, rgba(12, 26, 51, .72) 0%, rgba(15, 33, 61, .48) 45%, rgba(12, 26, 51, .30) 100%);
+    --retire-login-title: #e3e3e3;
+    --retire-login-sub: rgba(214, 214, 214, .92);
+    --retire-login-card-bg: rgba(255, 255, 255, .75);
+    --retire-login-card-border: rgba(255, 255, 255, .55);
+    --retire-login-card-shadow: 0 22px 56px rgba(9, 20, 42, .28);
+    --retire-login-card-title: #16305a;
+    --retire-login-card-sub: #6b7488;
+    --retire-login-ring: rgba(34, 92, 166, .18);
+    --retire-login-btn: linear-gradient(135deg, #2f6fb8, #225ca6);
+    --retire-login-btn-hover: linear-gradient(135deg, #225ca6, #1a4d8f);
+    --retire-login-btn-fg: #ffffff;
+    --retire-login-link: #225ca6;
+    --retire-login-tip-bg: rgba(34, 92, 166, .07);
+    --retire-login-tip-border: rgba(34, 92, 166, .14);
+  } @else if $hero == 'tech' {
+    --retire-login-mask:
+      linear-gradient(100deg, rgba(6, 20, 38, .84) 0%, rgba(8, 30, 52, .62) 45%, rgba(6, 26, 42, .36) 100%),
+      radial-gradient(80% 70% at 78% 12%, rgba(18, 194, 233, .18), transparent 62%);
+    --retire-login-title: #eaf6ff;
+    --retire-login-sub: rgba(190, 222, 245, .82);
+    --retire-login-card-bg: rgba(10, 26, 44, .62);
+    --retire-login-card-border: rgba(120, 200, 255, .22);
+    --retire-login-card-shadow: 0 24px 60px rgba(4, 14, 28, .46);
+    --retire-login-card-title: #dff4ff;
+    --retire-login-card-sub: rgba(180, 210, 235, .78);
+    --retire-login-ring: rgba(18, 194, 233, .26);
+    --retire-login-btn: linear-gradient(135deg, #12a8e0, #0f6fe0);
+    --retire-login-btn-hover: linear-gradient(135deg, #0f6fe0, #0b54ad);
+    --retire-login-btn-fg: #ffffff;
+    --retire-login-link: #7ee7ff;
+    --retire-login-tip-bg: rgba(18, 194, 233, .10);
+    --retire-login-tip-border: rgba(18, 194, 233, .20);
+  } @else if $hero == 'ink' {
+    --retire-login-mask:
+      linear-gradient(100deg, rgba(244, 239, 228, .90) 0%, rgba(246, 242, 233, .74) 45%, rgba(244, 239, 228, .54) 100%),
+      radial-gradient(90% 80% at 78% 10%, rgba(166, 58, 74, .10), transparent 62%);
+    --retire-login-title: #2a251f;
+    --retire-login-sub: #6b6154;
+    --retire-login-card-bg: rgba(251, 248, 239, .90);
+    --retire-login-card-border: rgba(216, 206, 186, .90);
+    --retire-login-card-shadow: 0 18px 46px rgba(72, 60, 44, .14);
+    --retire-login-card-title: #2a251f;
+    --retire-login-card-sub: #6b6154;
+    --retire-login-ring: rgba(61, 74, 82, .20);
+    --retire-login-btn: linear-gradient(135deg, #3d4a52, #2b363c);
+    --retire-login-btn-hover: linear-gradient(135deg, #2b363c, #3d4a52);
+    --retire-login-btn-fg: #f7f3e8;
+    --retire-login-link: #8c2f24;
+    --retire-login-tip-bg: rgba(166, 58, 74, .06);
+    --retire-login-tip-border: rgba(166, 58, 74, .14);
+  } @else {
+    --retire-login-mask:
+      linear-gradient(100deg, rgba(255, 255, 255, .88) 0%, rgba(252, 253, 255, .74) 45%, rgba(255, 255, 255, .58) 100%),
+      radial-gradient(120% 95% at 72% 8%, #{retire-fade($primary, .18)}, transparent 62%);
+    --retire-login-title: #{map-get($p, text1)};
+    --retire-login-sub: #{map-get($p, text2)};
+    --retire-login-card-bg: rgba(255, 255, 255, .88);
+    --retire-login-card-border: rgba(255, 255, 255, .92);
+    --retire-login-card-shadow: 0 22px 56px rgba(31, 52, 84, .14);
+    --retire-login-card-title: #{$dark};
+    --retire-login-card-sub: #{map-get($p, text2)};
+    --retire-login-ring: #{retire-fade($primary, .22)};
+    --retire-login-btn: linear-gradient(135deg, #{$primary}, #{$dark});
+    --retire-login-btn-hover: linear-gradient(135deg, #{$dark}, #{$primary});
+    --retire-login-btn-fg: #{$fg};
+    --retire-login-link: #{$primary};
+    --retire-login-tip-bg: #{retire-fade($primary, .07)};
+    --retire-login-tip-border: #{retire-fade($primary, .16)};
+  }
+
+  /* Element Plus 主色梯度（与 Element Plus 自己的算法同式，基色用 surface 以跟随暖白底） */
+  --el-color-primary: #{$primary};
+  --el-color-primary-light-3: #{retire-rgb(mix($surface, $primary, 30%))};
+  --el-color-primary-light-5: #{retire-rgb(mix($surface, $primary, 50%))};
+  --el-color-primary-light-7: #{retire-rgb(mix($surface, $primary, 70%))};
+  --el-color-primary-light-8: #{retire-rgb(mix($surface, $primary, 80%))};
+  --el-color-primary-light-9: #{retire-rgb(mix($surface, $primary, 90%))};
+  --el-color-primary-dark-2: #{$dark};
+}
+
+/* ================= 形态：只发形状 / 质感 / 纹样 ================= */
+@mixin retire-skin($s) {
+  $shadow: map-get($s, shadow);
+  $decor: map-get($s, decor);
+
+  --retire-panel-radius: #{map-get($s, panel-radius)};
+  --retire-tile-radius: #{map-get($s, tile-radius)};
+  --retire-icon-radius: #{map-get($s, icon-radius)};
+  --retire-icon-radius-sm: #{map-get($s, icon-radius-sm)};
+  --retire-ui-radius: #{map-get($s, ui-radius)};
+  --retire-ui-radius-sm: #{map-get($s, ui-radius-sm)};
+
+  /* 卡片描边与投影：科技是发光边，古籍是细墨线无投影，其余轻投影 */
+  @if $shadow == 'glow' {
+    --retire-panel-border-color: rgb(var(--retire-glow-rgb) / .16);
+    --retire-panel-shadow: 0 0 0 1px rgb(var(--retire-glow-rgb) / .07), 0 10px 26px rgb(var(--retire-glow-rgb) / .10);
+    --retire-icon-shadow: 0 6px 16px rgb(var(--retire-glow-rgb) / .20);
+  } @else if $shadow == 'none' {
+    --retire-panel-border-color: var(--retire-border-strong);
+    --retire-panel-shadow: none;
+    --retire-icon-shadow: none;
+  } @else {
+    --retire-panel-border-color: var(--retire-border);
+    --retire-panel-shadow: var(--retire-shadow-sm);
+    --retire-icon-shadow: 0 6px 14px rgba(23, 32, 56, .13);
+  }
+
+  /* 页面底纹：颜色一律引用当前配色，换配色纹样自动同色系 */
+  @if $decor == 'grid' {
+    --retire-decor:
+      repeating-linear-gradient(0deg, rgb(var(--retire-glow-rgb) / .05) 0 1px, transparent 1px 30px),
+      repeating-linear-gradient(90deg, rgb(var(--retire-glow-rgb) / .05) 0 1px, transparent 1px 30px);
+  } @else if $decor == 'paper' {
+    --retire-decor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23p)' opacity='0.10'/%3E%3C/svg%3E");
+  } @else if $decor == 'organic' {
+    --retire-decor:
+      radial-gradient(46% 32% at 6% 2%, rgb(var(--retire-glow-rgb) / .10), transparent 72%),
+      radial-gradient(40% 28% at 98% 10%, rgb(var(--retire-accent-rgb) / .08), transparent 72%),
+      radial-gradient(52% 34% at 44% 102%, rgb(var(--retire-glow-rgb) / .07), transparent 72%);
+  } @else {
+    --retire-decor: none;
+  }
+}
+
+/* ================= 字体：只发三档字族与字距 ================= */
+@mixin retire-font($f) {
+  --retire-font: #{map-get($f, font)};
+  --retire-font-title: #{map-get($f, font-title)};
+  --retire-font-num: #{map-get($f, font-num)};
+  --retire-title-ls: #{map-get($f, title-ls)};
+  --retire-num-ls: #{map-get($f, num-ls)};
+}
+
+/* 默认：雾霭灰 + 素净 + 圆体（首次进入最稳的一组） */
+html:root {
+  @include retire-palette(map-get($retire-palettes, 'mist'));
+  @include retire-skin(map-get($retire-skins, 'plain'));
+  @include retire-font(map-get($retire-fonts, 'rounded'));
+}
+@each $name, $p in $retire-palettes {
+  html[data-palette='#{$name}'] { @include retire-palette($p); }
+}
+@each $name, $s in $retire-skins {
+  html[data-skin='#{$name}'] { @include retire-skin($s); }
+}
+@each $name, $f in $retire-fonts {
+  html[data-font='#{$name}'] { @include retire-font($f); }
+}

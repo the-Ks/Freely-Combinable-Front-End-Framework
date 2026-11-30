@@ -1,0 +1,410 @@
+@use 'sass:math';
+@use './theme' as *;
+
+/* ================= 全局字体：资源圆体 Resource Han Rounded ================= */
+@font-face {
+  font-family: 'Resource Han Rounded CN';
+  src: url('@/assets/fonts/ResourceHanRoundedCN-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Resource Han Rounded CN';
+  src: url('@/assets/fonts/ResourceHanRoundedCN-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Resource Han Rounded CN';
+  src: url('@/assets/fonts/ResourceHanRoundedCN-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 正文 / 标题 / 数字三档字体全部走变量：换风格时字族整体切换
+   （科技=几何无衬线 + 等宽数字、古风=宋体、自然=圆体），页面里不再写死 font-family */
+html, body, #app {
+  font-family: var(--retire-font);
+}
+
+/* 主题令牌（配色 / 字体 / 形态）在 src/styles/theme.scss 里按三条独立轴定义，
+   这里只负责「变量怎么被用」和切换浮层的样式；改色值 / 字体栈 / 圆角去 theme.scss 对应表里改一处即可。 */
+
+
+/* 语义色：状态标识，不随主题变（成功/警告/危险/信息） */
+html:root {
+  --el-color-success: #2f9e86;
+  --el-color-success-light-3: #6dbba9;
+  --el-color-success-light-5: #97cdc2;
+  --el-color-success-light-7: #c1e0da;
+  --el-color-success-light-8: #d5eae6;
+  --el-color-success-light-9: #eaf5f2;
+  --el-color-success-dark-2: #26806d;
+  --el-color-warning: #c58a3f;
+  --el-color-warning-light-3: #d3a772;
+  --el-color-warning-light-5: #e2c29f;
+  --el-color-warning-light-7: #f0e0cd;
+  --el-color-warning-light-8: #f5e9dc;
+  --el-color-warning-light-9: #faf4ee;
+  --el-color-warning-dark-2: #9e6e32;
+  --el-color-danger: #cf5561;
+  --el-color-danger-light-3: #dc838c;
+  --el-color-danger-light-5: #e7aab0;
+  --el-color-danger-light-7: #f2d0d4;
+  --el-color-danger-light-8: #f7dee1;
+  --el-color-danger-light-9: #fbeef0;
+  --el-color-danger-dark-2: #a6444e;
+  --el-color-info: #7f8b9c;
+  --el-color-info-light-3: #a5aebb;
+  --el-color-info-light-5: #bfc6cf;
+  --el-color-info-light-7: #d9dde3;
+  --el-color-info-light-8: #e5e8ed;
+  --el-color-info-light-9: #f2f4f7;
+  --el-color-info-dark-2: #666f7d;
+}
+
+/* 底板：风格底纹（科技=网格 / 古风=纸纹 / 自然=有机柔光）+ 两团极淡的主题色光晕。
+   底纹放在最上层，所以第一层是 var(--retire-decor)，风格不给时就是 none（该层不绘制） */
+body {
+  background-color: var(--retire-bg);
+  background-image:
+    var(--retire-decor),
+    radial-gradient(70% 55% at 0% 0%, rgb(var(--retire-glow-rgb) / .05), transparent 62%),
+    radial-gradient(60% 45% at 100% 0%, rgb(var(--retire-glow-rgb) / .04), transparent 60%);
+  background-attachment: fixed;
+  transition: background-color .24s var(--retire-ease);
+}
+/* 滚动条跟随主题的细条 */
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--retire-border-strong); border: 2px solid transparent; background-clip: content-box; border-radius: 6px;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--retire-hover-edge); background-clip: content-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+/* Element Plus 组件也跟着当前风格的字族走（古风时弹层里也是宋体） */
+.el-message, .el-message-box, .el-notification, .el-popper, .el-tooltip__popper {
+  font-family: var(--retire-font);
+}
+html:root { --el-font-family: var(--retire-font); }
+
+* { box-sizing: border-box; }
+
+/* ================= 适老化：Element Plus 组件文字统一放大 ================= */
+/* 组件内部文字多为 14px / 13px / 12px，按同一系数等比放大 */
+html:root {
+  --el-font-size-extra-large: calc(20px * var(--ui-font-scale));
+  --el-font-size-large: calc(18px * var(--ui-font-scale));
+  --el-font-size-medium: calc(16px * var(--ui-font-scale));
+  --el-font-size-base: calc(14px * var(--ui-font-scale));
+  --el-font-size-small: calc(13px * var(--ui-font-scale));
+  --el-font-size-extra-small: calc(12px * var(--ui-font-scale));
+}
+.el-table, .el-table th, .el-table td { font-size: calc(14px * var(--ui-font-scale)); }
+.el-button { font-size: calc(14px * var(--ui-font-scale)); }
+.el-menu-item, .el-sub-menu__title { font-size: calc(14px * var(--ui-font-scale)); }
+.el-form-item__label { font-size: calc(14px * var(--ui-font-scale)); }
+.el-input__inner, .el-select, .el-cascader { font-size: calc(14px * var(--ui-font-scale)); }
+.el-breadcrumb, .el-breadcrumb__item { font-size: calc(14px * var(--ui-font-scale)); }
+.el-pagination { font-size: calc(14px * var(--ui-font-scale)); }
+
+/* 页面容器：与工作台面板同一套语言；圆角/描边/投影由当前风格给（古风是直角细线，科技是发光边） */
+.app-container {
+  padding: 16px 18px;
+  background: var(--retire-surface);
+  border: 1px solid var(--retire-panel-border-color);
+  border-radius: var(--retire-panel-radius);
+  box-shadow: var(--retire-panel-shadow);
+  transition: border-color .24s var(--retire-ease), border-radius .24s var(--retire-ease), box-shadow .24s var(--retire-ease);
+}
+
+.retire-page {
+  .search-bar { margin-bottom: 12px; }
+  .toolbar { margin-bottom: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pagination { margin-top: 12px; display: flex; justify-content: flex-end; }
+}
+
+.stat-card {
+  border-radius: var(--retire-ui-radius-sm); padding: 16px 20px; min-height: 92px;
+  /* 文字色与投影由配色块决定：深色块白字+淡投影，浅色块深墨字不加投影 */
+  color: var(--retire-on-tone-fg, var(--retire-icon-fg));
+  text-shadow: var(--retire-on-tone-shadow);
+  .stat-title { font-size: calc(13px * var(--ui-font-scale)); opacity: .94; }
+  .stat-value { font-size: calc(26px * var(--ui-font-scale)); font-weight: 700; margin-top: 6px; }
+  .stat-extra { font-size: calc(12px * var(--ui-font-scale)); opacity: .9; margin-top: 4px; }
+}
+
+/* 色块：tone-1..8 是当前风格自己的 8 个颜色（多色，不是同一色的深浅）。
+   每个 tone 顺带把「这块底上的字色 / 字投影」也定下来，子元素直接继承即可 */
+@for $i from 1 through 8 {
+  .tone-#{$i} {
+    background-image: linear-gradient(135deg, var(--retire-tone-#{$i}), var(--retire-tone-#{$i}-deep));
+    --retire-on-tone-fg: var(--retire-tone-#{$i}-fg);
+  }
+}
+/* 语义色卡：按原版的语义落位（蓝 / 琥珀 / 绿 / 紫 / 红 / 青） */
+.bg-primary { background-image: linear-gradient(135deg, var(--retire-tone-1), var(--retire-tone-1-deep)); --retire-on-tone-fg: var(--retire-tone-1-fg); }
+.bg-orange { background-image: linear-gradient(135deg, var(--retire-tone-4), var(--retire-tone-4-deep)); --retire-on-tone-fg: var(--retire-tone-4-fg); }
+.bg-green { background-image: linear-gradient(135deg, var(--retire-tone-2), var(--retire-tone-2-deep)); --retire-on-tone-fg: var(--retire-tone-2-fg); }
+.bg-purple { background-image: linear-gradient(135deg, var(--retire-tone-3), var(--retire-tone-3-deep)); --retire-on-tone-fg: var(--retire-tone-3-fg); }
+.bg-red { background-image: linear-gradient(135deg, var(--retire-tone-5), var(--retire-tone-5-deep)); --retire-on-tone-fg: var(--retire-tone-5-fg); }
+.bg-cyan { background-image: linear-gradient(135deg, var(--retire-tone-6), var(--retire-tone-6-deep)); --retire-on-tone-fg: var(--retire-tone-6-fg); }
+
+.text-danger { color: var(--el-color-danger); }
+.text-warning { color: var(--el-color-warning); }
+.text-success { color: var(--el-color-success); }
+
+/* ================= 组件层统一：表格 / 表单 / 弹层 ================= */
+/* 子页面绝大多数是 el-table + 查询表单，改这一处等于把 20+ 个页面观感拉齐 */
+html:root {
+  --el-border-color: var(--retire-border);
+  --el-border-color-light: var(--retire-border);
+  --el-border-color-lighter: var(--retire-border);
+  --el-text-color-primary: var(--retire-text-1);
+  --el-text-color-regular: var(--retire-text-2);
+  --el-text-color-secondary: var(--retire-text-3);
+  --el-bg-color: var(--retire-surface);
+  --el-fill-color-light: var(--retire-surface-2);
+  --el-fill-color-lighter: var(--retire-surface-2);
+  --el-fill-color-blank: var(--retire-surface);
+  --el-box-shadow-light: var(--retire-shadow-sm);
+  --el-border-radius-base: var(--retire-ui-radius);
+}
+
+/* 表格：表头用主题次级面、行悬停用主色 5% 白、描边统一
+   可读性优先：表头文字显式用一级墨色，实测六种配色均 ≥8:1（WCAG AA 4.5 以上）。
+   注意 Element Plus 的 el-table-column 组件样式在本文件之后加载，
+   会把 --el-table-header-text-color 重置为 --el-text-color-secondary(text-3)，
+   所以这里既提高变量选择器特异性，又在 th 上直接写 color !important 兜底。 */
+html:root .el-table {
+  --el-table-border-color: var(--retire-border);
+  --el-table-header-bg-color: var(--retire-surface-2);
+  --el-table-header-text-color: var(--retire-text-1);
+  --el-table-row-hover-bg-color: var(--retire-row-hover);
+  --el-table-text-color: var(--retire-text-1);
+  border-radius: calc(var(--retire-ui-radius) + 2px);
+}
+.el-table th.el-table__cell {
+  background: var(--retire-surface-2) !important;
+  color: var(--retire-text-1) !important;
+  font-weight: 600;
+  letter-spacing: .2px;
+}
+.el-table td.el-table__cell { border-bottom-color: var(--retire-border); }
+.el-table tr:last-child td.el-table__cell { border-bottom: none; }
+
+/* 输入/选择：平时浅灰描边，聚焦才出现主题色 */
+.el-input__wrapper, .el-select__wrapper, .el-textarea__inner {
+  border-radius: var(--retire-ui-radius);
+  box-shadow: 0 0 0 1px var(--retire-border-strong) inset;
+}
+.el-input__wrapper:hover, .el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--retire-hover-edge) inset;
+}
+.el-input__wrapper.is-focus, .el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--retire-primary) inset, 0 0 0 3px rgb(var(--retire-glow-rgb) / .12);
+}
+
+/* 按钮/标签/分页/弹层：圆角统一，阴影收轻 */
+.el-button { border-radius: var(--retire-ui-radius); transition: box-shadow .18s var(--retire-ease), background-color .18s, color .18s; }
+/* 主按钮的字色跟随主题：浅色主色配深墨字（组件库 --lyu-primary-foreground 的做法），深色主色配白字 */
+.el-button--primary {
+  --el-button-text-color: var(--retire-primary-fg);
+  --el-button-hover-text-color: var(--retire-primary-fg);
+  --el-button-active-text-color: var(--retire-primary-fg);
+  box-shadow: 0 2px 8px rgb(var(--retire-glow-rgb) / .18);
+}
+.el-button--primary:not(.is-disabled):hover { box-shadow: 0 4px 12px rgb(var(--retire-glow-rgb) / .26); }
+/* 文字型按钮（link）只承载文字，不该带投影：8px 模糊投影叠在小字上会形成重影、发虚 */
+.el-button.is-link, .el-button.is-text { box-shadow: none !important; background: transparent !important; }
+.el-button.is-link:hover, .el-button.is-text:hover { box-shadow: none !important; }
+/* 文字链接用深一档的主色，浅主色在台账里也读得清 */
+.el-link.el-link--primary { --el-link-text-color: var(--retire-primary-text); --el-link-hover-text-color: var(--retire-primary-dark); }
+.el-tag { border-radius: var(--retire-ui-radius-sm); }
+.el-card, .el-dialog, .el-drawer, .el-message-box { border-radius: calc(var(--retire-panel-radius) + 2px); }
+.el-card { border-color: var(--retire-border); box-shadow: var(--retire-shadow-sm); }
+.el-card.is-always-shadow { transition: box-shadow .2s var(--retire-ease); }
+.el-card.is-always-shadow:hover { box-shadow: var(--retire-shadow-md); }
+.el-pagination { --el-pagination-hover-color: var(--retire-primary); }
+.el-pagination button, .el-pagination .el-pager li { border-radius: calc(var(--retire-ui-radius-sm) + 1px); }
+.el-form-item__label { color: var(--retire-text-2); }
+.el-empty__description p { color: var(--retire-text-3); }
+
+/* ================= 形态细节层 =================
+   配色 / 字体 / 圆角都由 CSS 变量自动跟随，这里只写「变量表达不了」的结构性装饰：
+   科技是扫描线与顶边高光，有机是柔光团与草色微光，古籍是界格细线。
+   装饰色一律写成 rgb(var(--retire-glow-rgb) / a)：换任何配色，装饰自动同色系。 */
+
+/* 标题与数字走当前字族的专用档位（正文用 --retire-font，标题/数字各有其一） */
+.panel-title, .card-title, .hero-title, .box-title, .brand-name, .page-title {
+  font-family: var(--retire-font-title);
+  letter-spacing: var(--retire-title-ls);
+}
+.stat-value, .hero-stat .num, .chronic-val, .stat-card .stat-value {
+  font-family: var(--retire-font-num);
+  letter-spacing: var(--retire-num-ls);
+}
+
+/* --- 科技：只在头图顶边留一道通栏高光；面板上不再加任何角标/扫描线，
+   直角、细发光投影与网格底纹已经足够说明它的形态 --- */
+html[data-skin='tech'] .workbench .hero { position: relative; }
+html[data-skin='tech'] .workbench .hero::after {
+  content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--retire-glow-rgb) / .80) 45%, transparent);
+  pointer-events: none;
+}
+
+/* --- 有机：面板顶边一条双色微光，头图右下散开一团苔绿 --- */
+html[data-skin='organic'] .workbench .panel { position: relative; }
+html[data-skin='organic'] .workbench .panel::after {
+  content: ''; position: absolute; top: -1px; left: 20px; right: 20px; height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(var(--retire-glow-rgb) / .55), rgb(var(--retire-accent-rgb) / .35), transparent);
+  pointer-events: none;
+}
+html[data-skin='organic'] .workbench .hero { position: relative; overflow: hidden; }
+html[data-skin='organic'] .workbench .hero::after {
+  content: ''; position: absolute; right: -40px; bottom: -80px; width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgb(var(--retire-glow-rgb) / .18), transparent 68%);
+  pointer-events: none;
+}
+
+/* --- 古籍：界格细线（古籍边框），卡片与头图内缩一圈墨线 --- */
+html[data-skin='literati'] .workbench .panel,
+html[data-skin='literati'] .workbench .hero { position: relative; }
+html[data-skin='literati'] .workbench .panel::after,
+html[data-skin='literati'] .workbench .hero::after {
+  content: ''; position: absolute; inset: 6px; pointer-events: none;
+  border: 1px solid rgb(var(--retire-glow-rgb) / .22);
+}
+html[data-skin='literati'] .workbench .hero::after { inset: 7px; border-color: rgb(var(--retire-glow-rgb) / .28); }
+/* 古籍下表格表头去掉灰底，改成上下两道墨线，像账册 */
+html[data-skin='literati'] .el-table th.el-table__cell {
+  background: transparent !important;
+  border-top: 1px solid var(--retire-border-strong);
+  border-bottom: 1px solid var(--retire-border-strong) !important;
+  letter-spacing: 1px;
+}
+/* 面板标题下一条栏线，像账册的分栏 */
+html[data-skin='literati'] .workbench .panel-head {
+  border-bottom: 1px solid rgb(var(--retire-glow-rgb) / .14);
+  padding-bottom: 9px;
+}
+
+/* --- 深色玻璃登录卡片：只有深底配色需要把卡片内的文字/输入框翻白 --- */
+html[data-palette='tech'] .login-card .box-tip,
+html[data-palette='tech'] .login-card .box-links,
+html[data-palette='tech'] .login-card .box-notice,
+html[data-palette='tech'] .login-card .el-checkbox__label {
+  color: rgba(198, 224, 245, .82);
+}
+html[data-palette='tech'] .login-card .box-tip {
+  background: rgba(18, 194, 233, .10);
+  border-color: rgba(18, 194, 233, .20);
+}
+html[data-palette='tech'] .login-card .box-tip .el-icon { color: #7ee7ff; }
+html[data-palette='tech'] .login-card .box-links a { color: rgba(214, 236, 252, .94); }
+html[data-palette='tech'] .login-card .box-links a:hover { color: #7ee7ff; }
+html[data-palette='tech'] .login-card .el-input__wrapper {
+  background: rgba(7, 24, 42, .55);
+  box-shadow: 0 0 0 1px rgba(120, 200, 255, .24) inset;
+}
+html[data-palette='tech'] .login-card .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px rgba(52, 224, 255, .70) inset, 0 0 0 3px rgba(52, 224, 255, .14);
+}
+html[data-palette='tech'] .login-card .el-input__inner { color: #eaf6ff; }
+html[data-palette='tech'] .login-card .el-input__inner::placeholder { color: rgba(160, 196, 225, .58); }
+
+/* ================= 主题选择浮层 ================= */
+/* el-popover 会 teleport 到 body，scoped 样式管不到，所以放全局 */
+.picker-popper.el-popover {
+  padding: 14px;
+  border-radius: 14px;
+  border-color: var(--retire-border);
+  box-shadow: var(--retire-shadow-md);
+  max-height: 78vh;
+  overflow-y: auto;
+}
+.picker-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+.picker-head-title { font-size: calc(13.5px * var(--ui-font-scale)); font-weight: 600; color: var(--retire-text-1); }
+.picker-head-sub { font-size: calc(11px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.picker-row { margin-bottom: 11px; }
+.picker-row:last-child { margin-bottom: 0; }
+
+/* 单轴选项：色点 / 字样 / 形状缩略 + 名字 */
+.opt-list { display: grid; gap: 5px; }
+.opt-list[data-cols='6'] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.opt-list[data-cols='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.opt {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 7px 3px 5px;
+  border: 1px solid var(--retire-border); border-radius: 9px;
+  background: var(--retire-surface); cursor: pointer;
+  transition: border-color .18s var(--retire-ease), background-color .18s var(--retire-ease), box-shadow .18s var(--retire-ease);
+}
+.opt:hover { border-color: var(--retire-hover-edge); background: var(--retire-surface-2); }
+.opt:focus-visible { outline: 2px solid var(--retire-primary); outline-offset: 1px; }
+.opt.active {
+  border-color: var(--retire-primary);
+  background: var(--retire-primary-light);
+  box-shadow: 0 0 0 2px rgb(var(--retire-glow-rgb) / .12);
+}
+.opt-name { font-size: calc(10.5px * var(--ui-font-scale)); line-height: 1.2; color: var(--retire-text-2); white-space: nowrap; }
+.opt.active .opt-name { color: var(--retire-primary-dark); font-weight: 600; }
+
+/* 配色小色板：三条竖色带，比三色饼更清楚 */
+.dot { width: 24px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(23, 32, 56, .10); }
+.font-sample { font-size: calc(17px * var(--ui-font-scale)); font-weight: 500; line-height: 1.15; color: var(--retire-text-1); white-space: nowrap; }
+/* 形态缩略：圆角 + 该形态专属的一点纹样，四个一眼能分开 */
+.skin-sample {
+  width: 24px; height: 20px;
+  border: 1px solid var(--retire-border-strong);
+  background-color: var(--retire-surface-2);
+}
+.skin-sample[data-s='plain'] { border-radius: 5px; }
+.skin-sample[data-s='tech'] {
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgb(var(--retire-glow-rgb) / .30);
+  background-image:
+    repeating-linear-gradient(0deg, rgb(var(--retire-glow-rgb) / .18) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgb(var(--retire-glow-rgb) / .18) 0 1px, transparent 1px 5px);
+}
+.skin-sample[data-s='organic'] {
+  border-radius: 9px;
+  background-image: radial-gradient(62% 62% at 30% 26%, rgb(var(--retire-glow-rgb) / .22), transparent 70%);
+}
+.skin-sample[data-s='literati'] {
+  border-radius: 0;
+  box-shadow: inset 0 0 0 2px var(--retire-surface);
+  border-color: var(--retire-text-3);
+  background-image: repeating-linear-gradient(45deg, rgba(90, 80, 60, .07) 0 1px, transparent 1px 3px);
+}
+
+/* ================= 动效：浮现 ================= */
+@keyframes retire-float-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* 元素级浮现：配合 --float-delay 做级联
+   注意用 backwards 而不是 both —— both 会在动画结束后锁定 transform，
+   把卡片 hover 的上浮效果吃掉；backwards 只在延迟期内保持起始帧，结束即交还给常规样式 */
+.float-in {
+  animation: retire-float-in .28s var(--retire-ease) backwards;
+  animation-delay: var(--float-delay, 0ms);
+}
+
+/* 通用交互：可点卡片轻抬 */
+.is-lift { transition: transform .18s var(--retire-ease), box-shadow .18s var(--retire-ease); }
+.is-lift:hover { transform: translateY(-2px); box-shadow: var(--retire-shadow-md); }
+
+/* 尊重系统「减弱动效」设置 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .001ms !important;
+  }
+}
