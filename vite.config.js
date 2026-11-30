@@ -4,6 +4,7 @@ import path from 'path'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import { mockApiPlugin } from './mock/index.js'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
@@ -13,11 +14,14 @@ export default defineConfig(({ mode }) => {
   // 目标为已做反向代理的 nginx（如 172.16.0.58）时保留前缀原样转发。
   const bareBackend = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(server)
   const port = Number(env.VITE_APP_PORT || 1024)
+  // Mock 演示模式：框架自带假后端，零外部依赖即可登录看全流程。
+  // 接真实后端时把 .env.development 的 VITE_APP_MOCK 改为 'false' 并填 VITE_APP_SERVER。
+  const useMock = (env.VITE_APP_MOCK || 'true').trim() === 'true'
   // 生产环境 VITE_APP_BASE_API 为空：不能生成空 key 的代理规则，
   // 否则 preview 会把所有静态资源请求也转发到后端，页面打不开。
   const baseApi = (env.VITE_APP_BASE_API || '').trim()
   const proxy = {}
-  if (baseApi) {
+  if (baseApi && !useMock) {
     proxy[baseApi] = {
       target: server,
       changeOrigin: true,
@@ -40,7 +44,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       AutoImport({ resolvers: [ElementPlusResolver()] }),
-      Components({ resolvers: [ElementPlusResolver()] })
+      Components({ resolvers: [ElementPlusResolver()] }),
+      ...(useMock ? [mockApiPlugin()] : [])
     ],
     resolve: {
       alias: { '@': path.resolve(__dirname, 'src') }
