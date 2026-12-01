@@ -56,6 +56,7 @@
 </template>
 
 <script setup>
+defineOptions({ name: 'DemoComponents' })
 import { ref } from 'vue'
 
 const text = ref('')
@@ -65,7 +66,7 @@ const rows = [
   { name: 'EChart.vue', type: '组件', desc: '图表封装，跟随主题色板' },
   { name: 'FileUpload', type: '组件', desc: '图片/文件上传，可配置接口地址' },
   { name: 'permission', type: '指令', desc: '按权限码控制元素显隐' },
-  { name: 'useTheme', type: 'Hooks', desc: '读写配色、字体、形态三轴主题' }
+  { name: 'useTheme / settings', type: 'Hooks / Store', desc: '统一读写主题、布局、排版与模块编排' }
 ]
 </script>
 

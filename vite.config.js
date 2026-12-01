@@ -59,7 +59,22 @@ export default defineConfig(({ mode }) => {
       proxy
     },
     build: {
-      chunkSizeWarningLimit: 1500
+      chunkSizeWarningLimit: 1500,
+      // /vendor 拆分：vue 系、element-plus、echarts 各自独立成块，
+      // 长期缓存命中率更高，也便于定位体积问题
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vue: ['vue', 'vue-router', 'pinia'],
+            'element-plus': ['element-plus', '@element-plus/icons-vue'],
+            echarts: ['echarts']
+          }
+        }
+      }
+    },
+    test: {
+      environment: 'node',
+      include: ['tests/**/*.test.js']
     }
   }
 })

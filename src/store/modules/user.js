@@ -31,6 +31,7 @@ export const useUserStore = defineStore('user', {
       this.roles = data.roles || []
       this.permissions = data.permissions || []
       localStorage.setItem('frame-permissions', JSON.stringify(this.permissions))
+      localStorage.setItem('frame-roles', JSON.stringify(this.roles))
       return data
     },
     async logout() {
@@ -45,6 +46,7 @@ export const useUserStore = defineStore('user', {
          菜单与「常用应用」卡片（路由表非空 → 守卫跳过重新生成）。
          整页跳转最稳妥，顺带清掉 router.addRoute 留下的动态路由。 */
       localStorage.removeItem('frame-permissions')
+      localStorage.removeItem('frame-roles')
       window.location.replace((import.meta.env.BASE_URL || '/') + 'login')
     }
   }

@@ -1,12 +1,18 @@
 {
   "name": "frontend-framework",
-  "version": "1.0.0",
-  "description": "通用管理后台前端框架模板（Vue3 + Vite + Element Plus + Pinia）",
+  "version": "1.1.0",
+  "description": "可复用通用管理后台脚手架（Vue3 + Vite + Element Plus + Pinia），支持模块编排、多布局与多轴主题",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint . --ext .js,.vue",
+    "lint:fix": "eslint . --ext .js,.vue --fix",
+    "format": "prettier --write \"src/**/*.{js,vue,scss}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepare": "husky"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
@@ -19,10 +25,18 @@
     "vue-router": "^4.3.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-vue": "^5.0.4",
+    "eslint": "^9.39.4",
+    "eslint-plugin-vue": "^10.13.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
     "sass": "^1.75.0",
     "unplugin-auto-import": "^0.17.6",
     "unplugin-vue-components": "^0.26.0",
-    "vite": "^5.2.8"
+    "vite": "^5.2.8",
+    "vitest": "^2.1.9",
+    "vue-eslint-parser": "^10.4.2"
   }
 }

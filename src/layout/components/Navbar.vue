@@ -1,101 +1,116 @@
 <template>
-  <header class="navbar">
-    <!-- 左：官方 LOGO + 平台名称 + 面包屑 -->
+  <header class="navbar" :class="`variant-${variant}`">
+    <!-- 左：LOGO + 平台名称 + 面包屑；侧栏布局下省掉 LOGO，只留面包屑 -->
     <div class="left">
-      <img class="logo" src="/logo.svg" alt="Logo" />
-      <div class="brand">
-        <span class="brand-name">前端框架</span>
-        <span class="brand-sub">通用管理后台模板</span>
-      </div>
+      <template v-if="variant === 'full'">
+        <img class="logo" src="/logo.svg" alt="Logo" />
+        <div class="brand">
+          <span class="brand-name">企业信息平台</span>
+          <span class="brand-sub">通用管理后台</span>
+        </div>
+        <div class="divider"></div>
+      </template>
 
-      <div class="divider"></div>
-
-      <el-breadcrumb separator="/">
+      <el-breadcrumb v-if="showBreadcrumb" separator="/">
         <el-breadcrumb-item :to="{ path: '/dashboard' }">首页</el-breadcrumb-item>
         <el-breadcrumb-item v-for="(item, index) in matched" :key="index">{{ item }}</el-breadcrumb-item>
       </el-breadcrumb>
     </div>
 
-    <!-- 右：主题 + 返回工作台 + 用户 -->
-    <div class="right">
-      <el-popover placement="bottom-end" :width="318" trigger="click" popper-class="picker-popper">
-        <template #reference>
-          <button class="theme-btn" type="button" title="主题：配色 / 字体 / 形态 / 布局">
-            <el-icon><Brush /></el-icon>
-          </button>
+    <!-- 顶栏导航：仅 full 变体（顶部 / 顶栏+侧栏布局）渲染，与侧栏共用同一份路由数据。
+         menu-trigger="click"：点标题展开子菜单再点子项，避免 hover 弹层在鼠标移动途中
+         提前关闭导致首次点击落空、页面跳回原处的问题 -->
+    <nav v-if="variant === 'full'" ref="topNavRef" class="top-nav" :class="{ 'is-scrollable': navScrollable }">
+      <el-menu mode="horizontal" menu-trigger="click" :default-active="activeMenu" :ellipsis="false" router class="top-menu">
+        <template v-for="route in navRoutes" :key="route.path">
+          <!-- 只有一级：直接菜单项 -->
+          <el-menu-item v-if="hasOneChild(route)" :index="resolvePath(route)">
+            <el-icon v-if="icon(route)"><component :is="icon(route)" /></el-icon>
+            <span>{{ title(route) }}</span>
+          </el-menu-item>
+          <!-- 多级：悬浮弹出子菜单 -->
+          <el-sub-menu v-else :index="route.path">
+            <template #title>
+              <el-icon v-if="icon(route)"><component :is="icon(route)" /></el-icon>
+              <span>{{ route.meta?.title }}</span>
+            </template>
+            <el-menu-item
+              v-for="child in route.children"
+              :key="child.path"
+              :index="join(route.path, child.path)"
+            >
+              {{ child.meta?.title }}
+            </el-menu-item>
+          </el-sub-menu>
         </template>
+      </el-menu>
+    </nav>
 
-        <div class="picker">
-          <!-- 三条独立轴：配色 / 字体 / 形态，各选各的，互不覆盖 -->
-          <div class="picker-row">
-            <div class="picker-head">
-              <span class="picker-head-title">配色</span>
-              <span class="picker-head-sub">色块 · 图表 · 头图</span>
-            </div>
-            <div class="opt-list" data-cols="4">
-              <button
-                v-for="p in palettes"
-                :key="p.id"
-                type="button"
-                class="opt"
-                :class="{ active: paletteId === p.id }"
-                :title="p.desc"
-                @click="setPalette(p.id)"
-              >
-                <span class="dot" :style="{ background: dotOf(p) }"></span>
-                <span class="opt-name">{{ p.name }}</span>
-              </button>
-            </div>
-          </div>
+    <!-- 右：动作区（齿轮/搜索/帮助/通知）+ 返回工作台 + 用户。
+         齿轮打开全局悬浮调节窗，浮在页面之上，调节时当前页面保持可见。 -->
+    <div class="right">
+      <!-- 动作区：搜索 / 框架调节 / 帮助 / 通知，宿主项目可整块替换 -->
+      <div class="nav-slot">
+        <el-tooltip :content="fw.visible ? '收起框架调节' : '打开框架调节（悬浮窗）'" placement="bottom">
+          <button class="nav-btn" type="button" aria-label="框架调节" @click="toggleTune">
+            <el-icon><Setting /></el-icon>
+          </button>
+        </el-tooltip>
 
-          <!-- 字体：正文 / 标题 / 数字三档一起换 -->
-          <div class="picker-row">
-            <div class="picker-head">
-              <span class="picker-head-title">字体</span>
-              <span class="picker-head-sub">标题与数字跟随</span>
-            </div>
-            <div class="opt-list" data-cols="4">
-              <button
-                v-for="f in fonts"
-                :key="f.id"
-                type="button"
-                class="opt"
-                :class="{ active: fontId === f.id }"
-                :title="f.desc"
-                @click="setFont(f.id)"
-              >
-                <span class="font-sample" :style="{ fontFamily: `var(${f.cssVar})` }">永 Aa</span>
-                <span class="opt-name">{{ f.name }}</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 形态：圆角 / 投影 / 底纹 -->
-          <div class="picker-row">
-            <div class="picker-head">
-              <span class="picker-head-title">形态</span>
-              <span class="picker-head-sub">圆角 · 投影 · 底纹</span>
-            </div>
-            <div class="opt-list" data-cols="4">
-              <button
-                v-for="s in skins"
-                :key="s.id"
-                type="button"
-                class="opt"
-                :class="{ active: skinId === s.id }"
-                :title="s.desc"
-                @click="setSkin(s.id)"
-              >
-                <span class="skin-sample" :data-s="s.id"></span>
-                <span class="opt-name">{{ s.name }}</span>
-              </button>
-            </div>
-          </div>
-
+        <div class="global-search">
+          <el-icon><Search /></el-icon>
+          <input
+            ref="searchRef"
+            v-model="keyword"
+            class="search-input"
+            type="search"
+            placeholder="搜索菜单、记录"
+            @keyup.enter="onSearch"
+          />
+          <span class="kbd">Ctrl K</span>
         </div>
-      </el-popover>
 
-      <el-button v-if="route.path !== '/dashboard'" text class="home-btn" @click="goHome">
+        <el-tooltip content="帮助中心" placement="bottom">
+          <button class="nav-btn" type="button" aria-label="帮助中心" @click="onHelp">
+            <el-icon><QuestionFilled /></el-icon>
+          </button>
+        </el-tooltip>
+
+        <el-popover placement="bottom-end" :width="292" trigger="click">
+          <template #reference>
+            <button class="nav-btn" type="button" aria-label="通知">
+              <el-badge :value="unreadCount" :max="9" :hidden="!unreadCount" class="notice-badge">
+                <el-icon><Bell /></el-icon>
+              </el-badge>
+            </button>
+          </template>
+
+          <div class="notice">
+            <div class="notice-head">
+              <span class="notice-head-title">通知</span>
+              <button type="button" class="notice-link" @click="readAll">全部已读</button>
+            </div>
+            <button
+              v-for="n in notices"
+              :key="n.title"
+              type="button"
+              class="notice-item"
+              @click="openNotice(n)"
+            >
+              <span class="notice-dot" :class="{ read: n.read }"></span>
+              <span class="notice-main">
+                <span class="notice-title">{{ n.title }}</span>
+                <span class="notice-time">{{ n.time }}</span>
+              </span>
+            </button>
+            <div class="notice-foot">
+              <el-button link type="primary" @click="goMessage">进入消息中心</el-button>
+            </div>
+          </div>
+        </el-popover>
+      </div>
+
+      <el-button v-if="showHomeButton && route.path !== '/dashboard'" text class="home-btn" @click="goHome">
         <el-icon><HomeFilled /></el-icon>
         <span>返回工作台</span>
       </el-button>
@@ -142,37 +157,57 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { HomeFilled, Brush, Lock } from '@element-plus/icons-vue'
+import { Bell, HomeFilled, Lock, QuestionFilled, Search, Setting } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { useUserStore } from '@/store'
-import { useTheme } from '@/theme'
+import { useUserStore, useSettingsStore, usePermissionStore, useFloatWindowStore } from '@/store'
 import { updateOwnPwd } from '@/api/login'
 import { encryptPassword } from '@/utils/crypto'
+import * as icons from '@element-plus/icons-vue'
 
+const props = defineProps({
+  /** full = 顶栏布局；simple = 侧栏/导轨布局下省掉 LOGO 区 */
+  variant: { type: String, default: 'full' }
+})
 
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
-const {
-  palettes,
-  paletteId,
-  setPalette,
-  fonts,
-  fontId,
-  setFont,
-  skins,
-  skinId,
-  setSkin
-} = useTheme()
+const settings = useSettingsStore()
+const permissionStore = usePermissionStore()
+const fw = useFloatWindowStore()
 
-/** 配色卡的小色板：三条硬分界的竖条，比渐变更容易一眼看出是哪套色 */
-function dotOf(p) {
-  const [a, b, c] = p.swatch
-  return `linear-gradient(90deg, ${a} 0 33.4%, ${b} 33.4% 66.7%, ${c} 66.7% 100%)`
+/* ---------- 顶栏横向菜单：与侧栏共用 permissionRoutes ---------- */
+const navRoutes = computed(() => (permissionStore.routes || []).filter((r) => !r.hidden))
+const activeMenu = computed(() => route.path)
+function hasOneChild(r) {
+  return !r.children || r.children.length <= 1
+}
+function icon(r) {
+  const name = r.meta?.icon || 'Menu'
+  const key = name.charAt(0).toUpperCase() + name.slice(1)
+  return icons[key] || icons.Menu
+}
+function title(r) {
+  return (r.children && r.children[0]?.meta?.title) || r.meta?.title
+}
+function resolvePath(r) {
+  return r.path
+}
+function join(parent, child) {
+  return (parent === '/' ? '' : parent) + '/' + child
 }
 
+/* 菜单放不下时给右侧渐隐提示，而不是硬裁在搜索框边上 */
+const topNavRef = ref()
+const navScrollable = ref(false)
+function updateNavScroll() {
+  const el = topNavRef.value
+  if (el) navScrollable.value = el.scrollWidth > el.clientWidth + 2
+}
+const showBreadcrumb = computed(() => settings.config.showBreadcrumb)
+const showHomeButton = computed(() => settings.config.showHomeButton)
 const nickName = computed(() => userStore.nickName || userStore.name)
 const avatarText = computed(() => (nickName.value || '用户').slice(-2))
 // 面包屑只取页面级标题：去掉相邻重复项，并排除与固定首项「工作台」重复的
@@ -185,6 +220,92 @@ const matched = computed(() => {
 function goHome() {
   router.push('/dashboard')
 }
+
+/* ---------- 顶栏占位交互：搜索 / 帮助 / 通知 ---------- */
+const searchRef = ref()
+const keyword = ref('')
+const notices = ref([
+  { title: '账号安全验证提醒', time: '10:24', read: false },
+  { title: '员工入职信息待审核', time: '09:48', read: false },
+  { title: '平台例行维护通知', time: '昨天', read: true }
+])
+const unreadCount = computed(() => notices.value.filter((n) => !n.read).length)
+
+/** 搜索只做菜单级跳转，完整检索留给业务后端 */
+const SEARCH_MAP = [
+  { name: '员工台账', keys: ['员工', '台账', '列表'], path: '/nav1/list' },
+  { name: '入职登记', keys: ['入职', '登记', '表单'], path: '/nav1/form' },
+  { name: '员工档案', keys: ['档案', '详情'], path: '/nav2/detail' },
+  { name: '人力数据', keys: ['人力', '数据', '图表'], path: '/nav2/analysis' },
+  { name: '通知公告', keys: ['通知', '公告', '图文'], path: '/nav3/content' },
+  { name: '系统设置', keys: ['系统', '设置'], path: '/nav3/setting' },
+  { name: '公告编辑', keys: ['编辑', '富文本'], path: '/nav4/editor' },
+  { name: '附件归档', keys: ['附件', '上传'], path: '/nav4/upload' },
+  { name: '消息中心', keys: ['消息', '中心'], path: '/nav4/message' },
+  { name: '框架调节', keys: ['框架', '调节', '主题', '布局'], action: 'tune' }
+]
+
+function onSearch() {
+  const kw = keyword.value.trim()
+  if (!kw) {
+    searchRef.value && searchRef.value.focus()
+    return
+  }
+  const hit = SEARCH_MAP.find((i) => i.keys.some((k) => k.includes(kw) || kw.includes(k)))
+  if (hit) {
+    if (hit.action === 'tune') {
+      fw.open()
+      ElMessage.success('已打开框架调节悬浮窗')
+    } else {
+      router.push(hit.path)
+      ElMessage.success(`已打开「${hit.name}」（占位搜索）`)
+    }
+  } else {
+    ElMessage.info(`没有匹配的菜单：「${kw}」`)
+  }
+}
+
+/** 顶栏齿轮：一键展开/收起悬浮调节窗，不跳页 */
+function toggleTune() {
+  fw.toggle()
+}
+
+function onHelp() {
+  ElMessage.info('帮助中心占位：可放使用文档、快捷键与反馈入口')
+}
+
+function readAll() {
+  notices.value.forEach((n) => (n.read = true))
+  ElMessage.success('已全部标记为已读')
+}
+
+function openNotice(n) {
+  n.read = true
+  router.push('/nav4/message')
+}
+
+function goMessage() {
+  router.push('/nav4/message')
+}
+
+function onKeydown(e) {
+  if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') {
+    e.preventDefault()
+    searchRef.value && searchRef.value.focus()
+  }
+}
+
+watch(() => props.variant, () => nextTick(updateNavScroll))
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', updateNavScroll)
+  nextTick(updateNavScroll)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', updateNavScroll)
+})
 
 const pwdDialog = ref(false)
 const pwdLoading = ref(false)
@@ -267,22 +388,168 @@ function handleCommand(cmd) {
 .left :deep(.el-breadcrumb__inner) { color: var(--retire-text-3); font-weight: 400; }
 .left :deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) { color: var(--retire-text-1); font-weight: 600; }
 
-.right { display: flex; align-items: center; gap: 8px; }
-/* 主题切换按钮：圆形描边按钮，hover 时染上当前主题色 */
-.theme-btn {
-  width: 34px; height: 34px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--retire-border-strong);
-  background: var(--retire-surface);
-  color: var(--retire-text-2); cursor: pointer;
-  transition: color .18s var(--retire-ease), border-color .18s var(--retire-ease), background-color .18s var(--retire-ease), box-shadow .18s var(--retire-ease);
+/* 顶栏布局下横向导航已表明当前位置，面包屑与 LOGO 区让位给菜单 */
+.navbar.variant-full .left :deep(.el-breadcrumb) { display: none; }
+
+/* 顶栏横向导航：占据中段弹性空间，超宽菜单横向滚动并在右侧渐隐提示 */
+.top-nav { position: relative; flex: 1; min-width: 0; padding: 0 10px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.top-nav::-webkit-scrollbar { display: none; }
+.top-nav::after {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px;
+  background: linear-gradient(to right, transparent, var(--retire-surface));
+  pointer-events: none; opacity: 0; transition: opacity .2s var(--retire-ease);
 }
-.theme-btn:hover {
+.top-nav.is-scrollable::after { opacity: 1; }
+
+.top-nav :deep(.el-menu) {
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--retire-text-2);
+  --el-menu-active-color: var(--retire-primary-dark);
+  --el-menu-hover-bg-color: var(--retire-hover-bg);
+  background: transparent;
+  border-bottom: none;
+  height: 64px;
+}
+.top-nav :deep(.el-menu-item), .top-nav :deep(.el-sub-menu__title) {
+  height: 64px; line-height: 64px;
+  padding: 0 10px !important;
+  margin: 0 1px;
+  font-size: calc(14px * var(--ui-font-scale));
+  font-weight: 500;
+  border-bottom: none !important;
+  transition: color .18s var(--retire-ease);
+}
+.top-nav :deep(.el-menu-item .el-icon), .top-nav :deep(.el-sub-menu__title .el-icon) {
+  margin-right: 5px; font-size: 15px;
+}
+.top-nav :deep(.el-menu-item:hover), .top-nav :deep(.el-sub-menu__title:hover) {
+  color: var(--retire-primary-dark);
+  background: transparent;
+}
+.top-nav :deep(.el-menu-item.is-active) {
+  color: var(--retire-primary-dark);
+  font-weight: 600;
+  background: transparent;
+}
+/* 选中项底部指示条跟随主题主色 */
+.top-nav :deep(.el-menu-item.is-active::after) {
+  content: ''; position: absolute; left: 12px; right: 12px; bottom: 0;
+  height: 2px; border-radius: 2px 2px 0 0;
+  background: var(--retire-primary);
+}
+.top-nav :deep(.el-sub-menu .el-menu) {
+  background: var(--retire-surface);
+  border: 1px solid var(--retire-border);
+  border-radius: 10px;
+  box-shadow: var(--retire-shadow-md);
+  padding: 6px;
+}
+.top-nav :deep(.el-sub-menu .el-menu .el-menu-item) {
+  height: 38px; line-height: 38px; margin: 2px 0;
+  border-radius: 7px;
+  color: var(--retire-text-2);
+  font-weight: 400;
+  font-size: calc(13px * var(--ui-font-scale));
+}
+.top-nav :deep(.el-sub-menu .el-menu .el-menu-item:hover) {
+  background: var(--retire-hover-bg);
+  color: var(--retire-primary-dark);
+}
+.top-nav :deep(.el-sub-menu .el-menu .el-menu-item.is-active) {
+  background: var(--retire-primary-light);
+  color: var(--retire-primary-dark);
+  font-weight: 500;
+}
+
+.right { display: flex; align-items: center; gap: 8px; }
+/* 动作区：搜索 / 帮助 / 通知三个占位入口，宿主项目可整块替换 */
+.nav-slot { display: flex; align-items: center; gap: 6px; }
+
+.global-search {
+  display: flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 9px;
+  border: 1px solid var(--retire-border);
+  border-radius: 17px;
+  background: var(--retire-surface-2);
+  color: var(--retire-text-3);
+  transition: border-color .18s var(--retire-ease), background-color .18s var(--retire-ease), box-shadow .18s var(--retire-ease);
+}
+.global-search:focus-within {
+  border-color: var(--retire-primary);
+  background: var(--retire-surface);
+  box-shadow: 0 0 0 3px rgb(var(--retire-glow-rgb) / .12);
+}
+.global-search .el-icon { font-size: 14px; }
+.search-input {
+  width: 142px;
+  border: 0; outline: none; background: transparent;
+  font-family: inherit;
+  font-size: calc(12.5px * var(--ui-font-scale));
+  color: var(--retire-text-1);
+}
+.search-input::placeholder { color: var(--retire-text-3); }
+.search-input::-webkit-search-cancel-button { display: none; }
+.kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--retire-border);
+  border-radius: 4px;
+  background: var(--retire-surface);
+  color: var(--retire-text-3);
+  font-size: 10px; line-height: 1.5; white-space: nowrap;
+}
+
+.nav-btn {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 50%;
+  background: transparent;
+  color: var(--retire-text-2);
+  cursor: pointer;
+  transition: color .16s var(--retire-ease), background-color .16s var(--retire-ease), border-color .16s var(--retire-ease);
+}
+.nav-btn:hover {
   color: var(--retire-primary);
   border-color: var(--retire-hover-edge);
   background: var(--retire-hover-bg);
-  box-shadow: 0 4px 12px rgb(var(--retire-glow-rgb) / .16);
 }
+.notice-badge :deep(.el-badge__content) {
+  top: 2px; right: 4px;
+  height: 14px; line-height: 14px; padding: 0 4px;
+  font-size: 10px;
+}
+
+/* 通知浮层内容（popover 本体 teleport 到 body，内容仍带 scoped 属性） */
+.notice-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 8px; margin-bottom: 4px;
+  border-bottom: 1px solid var(--retire-border);
+}
+.notice-head-title { font-size: calc(13px * var(--ui-font-scale)); font-weight: 600; color: var(--retire-text-1); }
+.notice-link {
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--retire-text-3); font-size: calc(11px * var(--ui-font-scale));
+}
+.notice-link:hover { color: var(--retire-primary); }
+.notice-item {
+  width: 100%; display: flex; align-items: flex-start; gap: 8px;
+  padding: 8px 6px; border: 0; border-radius: 7px;
+  background: transparent; cursor: pointer; text-align: left;
+}
+.notice-item:hover { background: var(--retire-surface-2); }
+.notice-dot {
+  width: 6px; height: 6px; margin-top: 6px; flex-shrink: 0;
+  border-radius: 50%; background: var(--retire-primary);
+}
+.notice-dot.read { background: var(--retire-border-strong); }
+.notice-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.notice-title {
+  font-size: calc(12.5px * var(--ui-font-scale)); color: var(--retire-text-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.notice-time { font-size: calc(10.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.notice-foot { padding-top: 6px; margin-top: 4px; border-top: 1px solid var(--retire-border); text-align: center; }
+
+.navbar.variant-simple .left { gap: 6px; }
 .home-btn { color: var(--retire-text-2); font-size: calc(13.5px * var(--ui-font-scale)); }
 .home-btn:hover { color: var(--retire-primary-dark); background: var(--retire-primary-light); }
 
@@ -298,9 +565,28 @@ function handleCommand(cmd) {
   color: var(--retire-primary-fg); font-size: calc(12px * var(--ui-font-scale)); font-weight: 600;
 }
 .uname { font-size: calc(13.5px * var(--ui-font-scale)); color: var(--retire-text-1); }
-.uname { font-size: calc(13.5px * var(--ui-font-scale)); color: #1b2334; }
 .pwd-tip {
   margin: -4px 4px 0; font-size: calc(12px * var(--ui-font-scale));
   line-height: 1.7; color: var(--el-text-color-secondary);
+}
+
+/* 中屏收起副标题、缩短搜索框，把空间让给导航菜单 */
+@media (max-width: 1400px) {
+  .brand-sub { display: none; }
+  .search-input { width: 96px; }
+}
+/* 窄中屏：快捷键提示让位，导航 7 项完整可见 */
+@media (max-width: 1320px) {
+  .navbar { padding: 0 14px; }
+  .kbd { display: none; }
+  .search-input { width: 76px; }
+}
+@media (max-width: 1100px) {
+  .global-search { display: none; }
+}
+@media (max-width: 720px) {
+  .navbar { padding: 0 12px; }
+  .home-btn span { display: none; }
+  .uname { display: none; }
 }
 </style>

@@ -16,8 +16,10 @@
 
     <router-view v-slot="{ Component }">
       <transition name="page-float" mode="out-in">
-        <keep-alive :max="10">
-          <component :is="Component" :key="$route.fullPath" />
+        <keep-alive :include="cachedNames">
+          <ErrorBoundary @retry="reload">
+            <component :is="Component" :key="$route.fullPath + '-' + renderKey" />
+          </ErrorBoundary>
         </keep-alive>
       </transition>
     </router-view>
@@ -25,12 +27,20 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from '@element-plus/icons-vue'
+import ErrorBoundary from '@/components/ErrorBoundary.vue'
+import { useTagsViewStore } from '@/store'
+import { useRenderKey, bumpRenderKey } from '@/composables/useRenderKey'
 
 const route = useRoute()
 const router = useRouter()
+const tags = useTagsViewStore()
+const renderKey = useRenderKey()
+
+/** keep-alive 只缓存注册过的组件 name；关闭标签即移出 → 真正销毁重建 */
+const cachedNames = computed(() => tags.cached)
 
 // 工作台是根页面，没有上一页可回
 const canBack = computed(() => route.path !== '/dashboard' && route.path !== '/login')
@@ -48,6 +58,11 @@ function goBack() {
     return
   }
   router.back()
+}
+
+/** 错误边界重试 / 标签刷新：换一个 key 强制重建当前页 */
+function reload() {
+  bumpRenderKey()
 }
 </script>
 

@@ -1,0 +1,151 @@
+/* ================= 通用页面骨架 =================
+   后台常见页型（列表 / 表单 / 详情 / 数据 / 图文 / 设置 / 编辑 / 上传 / 消息）
+   共用这一层，页面文件里只写差异部分，避免每个页面重复造轮子。
+   所有尺寸继续走密度、字号缩放、圆角覆盖三条轴，不写死像素字号。 */
+
+.page { padding: 2px 0 18px; }
+
+/* ---------- 页头：标题 + 说明 + 右侧操作 ---------- */
+.page-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; margin-bottom: 14px;
+}
+.page-head-main { min-width: 0; }
+.page-title {
+  margin: 0; display: flex; align-items: center; gap: 8px;
+  font-family: var(--retire-font-title);
+  letter-spacing: var(--retire-title-ls);
+  font-size: calc(19px * var(--ui-font-scale));
+  font-weight: 700;
+  color: var(--retire-text-1);
+}
+.page-desc {
+  margin: 6px 0 0;
+  font-size: calc(12px * var(--ui-font-scale));
+  line-height: 1.65;
+  color: var(--retire-text-2);
+}
+.page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+
+/* ---------- 内容面板 ---------- */
+.panel {
+  background: var(--retire-surface);
+  border: 1px solid var(--retire-panel-border-color);
+  border-radius: calc(var(--retire-panel-radius) * var(--ui-radius-scale));
+  box-shadow: var(--retire-panel-shadow);
+}
+.panel + .panel { margin-top: 12px; }
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--retire-border);
+}
+.panel-title {
+  display: flex; align-items: center; gap: 6px;
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 600;
+  color: var(--retire-text-1);
+}
+.panel-sub {
+  margin-left: 6px; font-weight: 400;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--retire-text-3);
+}
+.panel-body { padding: 14px; }
+.panel-body.is-flush { padding: 0; }
+
+/* ---------- 筛选行 / 工具栏 ---------- */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.filter-item { display: flex; align-items: center; gap: 6px; }
+.filter-label {
+  flex-shrink: 0;
+  font-size: calc(12px * var(--ui-font-scale));
+  color: var(--retire-text-2);
+}
+.filter-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.tool-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+  margin: 12px 0;
+}
+.tool-left, .tool-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.pager { display: flex; justify-content: flex-end; padding-top: 12px; }
+
+/* ---------- 弱化文字 / 键值对 ---------- */
+.muted { font-size: calc(11.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.kv { display: grid; gap: 12px 18px; }
+.kv-item { min-width: 0; }
+.kv-label { font-size: calc(11.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.kv-value {
+  margin-top: 4px;
+  font-size: calc(13px * var(--ui-font-scale));
+  color: var(--retire-text-1);
+  word-break: break-all;
+}
+
+/* ---------- 占位图：斜纹底 + 虚线框，只占位不抢注意力 ---------- */
+.ph-img {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--retire-border-strong);
+  border-radius: calc(var(--retire-ui-radius) * var(--ui-radius-scale));
+  background-color: var(--retire-surface-2);
+  color: var(--retire-text-3);
+  font-size: calc(11.5px * var(--ui-font-scale));
+  letter-spacing: .5px;
+}
+.ph-img::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(45deg, rgb(var(--retire-glow-rgb) / .07) 0 1px, transparent 1px 8px);
+}
+.ph-img > * { position: relative; }
+
+/* ---------- 小指标卡 ---------- */
+.mini-stat {
+  padding: 12px 14px;
+  border: 1px solid var(--retire-border);
+  border-radius: calc(var(--retire-ui-radius) * var(--ui-radius-scale));
+  background: var(--retire-surface);
+}
+.mini-stat-label { font-size: calc(11.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.mini-stat-value {
+  margin-top: 6px;
+  font-size: calc(20px * var(--ui-font-scale));
+  font-weight: 700;
+  color: var(--retire-text-1);
+  font-variant-numeric: tabular-nums;
+}
+.mini-stat-extra { margin-top: 4px; font-size: calc(11px * var(--ui-font-scale)); color: var(--retire-text-3); }
+
+/* ---------- 底部粘性操作条：表单 / 编辑类页面用 ---------- */
+.sticky-bar {
+  position: sticky; bottom: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  margin-top: 12px; padding: 10px 14px;
+  border: 1px solid var(--retire-panel-border-color);
+  border-radius: calc(var(--retire-panel-radius) * var(--ui-radius-scale));
+  background: var(--retire-surface);
+  box-shadow: 0 -6px 18px rgb(23 32 56 / .06);
+}
+
+/* 让「表单 / 编辑 / 设置」这类页撑满可视高度：
+   页面短时操作条也贴在底部，不会浮在半页位置。子页顶部有 22px 回退行，按常量扣掉。 */
+.page-fill {
+  display: flex; flex-direction: column;
+  min-height: calc(100% - 22px);
+}
+.page-fill > .fill-main { flex: 1; min-height: 0; }
+
+@media (max-width: 720px) {
+  .page-head { flex-direction: column; }
+  .filter-actions { margin-left: 0; }
+  .sticky-bar { position: static; }
+}
+@media (max-width: 1080px) {
+  .page-fill { min-height: 0; }
+}

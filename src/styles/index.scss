@@ -1,5 +1,6 @@
 @use 'sass:math';
 @use './theme' as *;
+@use './page';
 
 /* ================= 全局字体：资源圆体 Resource Han Rounded ================= */
 @font-face {
@@ -27,6 +28,9 @@
 /* 正文 / 标题 / 数字三档字体全部走变量：换风格时字族整体切换
    （科技=几何无衬线 + 等宽数字、古风=宋体、自然=圆体），页面里不再写死 font-family */
 html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
   font-family: var(--retire-font);
 }
 
@@ -112,13 +116,28 @@ html:root {
 
 /* 页面容器：与工作台面板同一套语言；圆角/描边/投影由当前风格给（古风是直角细线，科技是发光边） */
 .app-container {
-  padding: 16px 18px;
+  padding: var(--ui-panel-padding, 16px 18px);
   background: var(--retire-surface);
   border: 1px solid var(--retire-panel-border-color);
-  border-radius: var(--retire-panel-radius);
+  border-radius: calc(var(--retire-panel-radius) * var(--ui-radius-scale));
   box-shadow: var(--retire-panel-shadow);
   transition: border-color .24s var(--retire-ease), border-radius .24s var(--retire-ease), box-shadow .24s var(--retire-ease);
 }
+
+/* 工作台模块卡片：统一边框与标题栏，圆角继续跟随密度 / 圆角覆盖轴 */
+.widget-card {
+  border-color: var(--retire-border);
+  background: var(--retire-surface);
+  box-shadow: var(--retire-shadow-sm);
+}
+.widget-card .el-card__header {
+  padding: 11px 14px;
+  border-bottom-color: var(--retire-border);
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 600;
+  color: var(--retire-text-1);
+}
+.widget-card .el-card__body { padding: 14px; }
 
 .retire-page {
   .search-bar { margin-bottom: 12px; }
@@ -184,8 +203,10 @@ html:root .el-table {
   --el-table-header-text-color: var(--retire-text-1);
   --el-table-row-hover-bg-color: var(--retire-row-hover);
   --el-table-text-color: var(--retire-text-1);
-  border-radius: calc(var(--retire-ui-radius) + 2px);
+  border-radius: calc((var(--retire-ui-radius) + 2px) * var(--ui-radius-scale));
 }
+.el-table th.el-table__cell,
+.el-table td.el-table__cell { padding: var(--ui-cell-padding-v, 8px) 0; }
 .el-table th.el-table__cell {
   background: var(--retire-surface-2) !important;
   color: var(--retire-text-1) !important;
@@ -197,7 +218,7 @@ html:root .el-table {
 
 /* 输入/选择：平时浅灰描边，聚焦才出现主题色 */
 .el-input__wrapper, .el-select__wrapper, .el-textarea__inner {
-  border-radius: var(--retire-ui-radius);
+  border-radius: calc(var(--retire-ui-radius) * var(--ui-radius-scale));
   box-shadow: 0 0 0 1px var(--retire-border-strong) inset;
 }
 .el-input__wrapper:hover, .el-select__wrapper:hover {
@@ -208,7 +229,7 @@ html:root .el-table {
 }
 
 /* 按钮/标签/分页/弹层：圆角统一，阴影收轻 */
-.el-button { border-radius: var(--retire-ui-radius); transition: box-shadow .18s var(--retire-ease), background-color .18s, color .18s; }
+.el-button { border-radius: calc(var(--retire-ui-radius) * var(--ui-radius-scale)); transition: box-shadow .18s var(--retire-ease), background-color .18s, color .18s; }
 /* 主按钮的字色跟随主题：浅色主色配深墨字（组件库 --lyu-primary-foreground 的做法），深色主色配白字 */
 .el-button--primary {
   --el-button-text-color: var(--retire-primary-fg);
@@ -222,13 +243,13 @@ html:root .el-table {
 .el-button.is-link:hover, .el-button.is-text:hover { box-shadow: none !important; }
 /* 文字链接用深一档的主色，浅主色在台账里也读得清 */
 .el-link.el-link--primary { --el-link-text-color: var(--retire-primary-text); --el-link-hover-text-color: var(--retire-primary-dark); }
-.el-tag { border-radius: var(--retire-ui-radius-sm); }
-.el-card, .el-dialog, .el-drawer, .el-message-box { border-radius: calc(var(--retire-panel-radius) + 2px); }
+.el-tag { border-radius: calc(var(--retire-ui-radius-sm) * var(--ui-radius-scale)); }
+.el-card, .el-dialog, .el-drawer, .el-message-box { border-radius: calc((var(--retire-panel-radius) + 2px) * var(--ui-radius-scale)); }
 .el-card { border-color: var(--retire-border); box-shadow: var(--retire-shadow-sm); }
 .el-card.is-always-shadow { transition: box-shadow .2s var(--retire-ease); }
 .el-card.is-always-shadow:hover { box-shadow: var(--retire-shadow-md); }
 .el-pagination { --el-pagination-hover-color: var(--retire-primary); }
-.el-pagination button, .el-pagination .el-pager li { border-radius: calc(var(--retire-ui-radius-sm) + 1px); }
+.el-pagination button, .el-pagination .el-pager li { border-radius: calc((var(--retire-ui-radius-sm) + 1px) * var(--ui-radius-scale)); }
 .el-form-item__label { color: var(--retire-text-2); }
 .el-empty__description p { color: var(--retire-text-3); }
 
@@ -318,70 +339,29 @@ html[data-palette='tech'] .login-card .el-input__wrapper.is-focus {
 html[data-palette='tech'] .login-card .el-input__inner { color: #eaf6ff; }
 html[data-palette='tech'] .login-card .el-input__inner::placeholder { color: rgba(160, 196, 225, .58); }
 
-/* ================= 主题选择浮层 ================= */
-/* el-popover 会 teleport 到 body，scoped 样式管不到，所以放全局 */
-.picker-popper.el-popover {
-  padding: 14px;
-  border-radius: 14px;
-  border-color: var(--retire-border);
-  box-shadow: var(--retire-shadow-md);
-  max-height: 78vh;
-  overflow-y: auto;
+/* 暗色模式放在配色专用规则之后：任何配色切到暗色，登录卡片都统一翻成深色玻璃 */
+html[data-mode='dark'] .login-card .box-tip,
+html[data-mode='dark'] .login-card .box-links,
+html[data-mode='dark'] .login-card .box-notice,
+html[data-mode='dark'] .login-card .el-checkbox__label {
+  color: rgba(198, 216, 236, .80);
 }
-.picker-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-.picker-head-title { font-size: calc(13.5px * var(--ui-font-scale)); font-weight: 600; color: var(--retire-text-1); }
-.picker-head-sub { font-size: calc(11px * var(--ui-font-scale)); color: var(--retire-text-3); }
-.picker-row { margin-bottom: 11px; }
-.picker-row:last-child { margin-bottom: 0; }
-
-/* 单轴选项：色点 / 字样 / 形状缩略 + 名字 */
-.opt-list { display: grid; gap: 5px; }
-.opt-list[data-cols='6'] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.opt-list[data-cols='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.opt {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 7px 3px 5px;
-  border: 1px solid var(--retire-border); border-radius: 9px;
-  background: var(--retire-surface); cursor: pointer;
-  transition: border-color .18s var(--retire-ease), background-color .18s var(--retire-ease), box-shadow .18s var(--retire-ease);
+html[data-mode='dark'] .login-card .el-input__wrapper {
+  background: rgba(255, 255, 255, .04);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14) inset;
 }
-.opt:hover { border-color: var(--retire-hover-edge); background: var(--retire-surface-2); }
-.opt:focus-visible { outline: 2px solid var(--retire-primary); outline-offset: 1px; }
-.opt.active {
-  border-color: var(--retire-primary);
-  background: var(--retire-primary-light);
-  box-shadow: 0 0 0 2px rgb(var(--retire-glow-rgb) / .12);
+html[data-mode='dark'] .login-card .el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 1px rgb(var(--retire-glow-rgb)) inset, 0 0 0 3px rgb(var(--retire-glow-rgb) / .16);
 }
-.opt-name { font-size: calc(10.5px * var(--ui-font-scale)); line-height: 1.2; color: var(--retire-text-2); white-space: nowrap; }
-.opt.active .opt-name { color: var(--retire-primary-dark); font-weight: 600; }
-
-/* 配色小色板：三条竖色带，比三色饼更清楚 */
-.dot { width: 24px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(23, 32, 56, .10); }
-.font-sample { font-size: calc(17px * var(--ui-font-scale)); font-weight: 500; line-height: 1.15; color: var(--retire-text-1); white-space: nowrap; }
-/* 形态缩略：圆角 + 该形态专属的一点纹样，四个一眼能分开 */
-.skin-sample {
-  width: 24px; height: 20px;
-  border: 1px solid var(--retire-border-strong);
-  background-color: var(--retire-surface-2);
+html[data-mode='dark'] .login-card .el-input__inner { color: #eaf1f8; }
+html[data-mode='dark'] .login-card .el-input__inner::placeholder { color: rgba(170, 195, 218, .55); }
+html[data-mode='dark'] .login-card .box-tip {
+  background: rgb(var(--retire-glow-rgb) / .10);
+  border-color: rgb(var(--retire-glow-rgb) / .20);
 }
-.skin-sample[data-s='plain'] { border-radius: 5px; }
-.skin-sample[data-s='tech'] {
-  border-radius: 1px;
-  box-shadow: 0 0 0 1px rgb(var(--retire-glow-rgb) / .30);
-  background-image:
-    repeating-linear-gradient(0deg, rgb(var(--retire-glow-rgb) / .18) 0 1px, transparent 1px 5px),
-    repeating-linear-gradient(90deg, rgb(var(--retire-glow-rgb) / .18) 0 1px, transparent 1px 5px);
-}
-.skin-sample[data-s='organic'] {
-  border-radius: 9px;
-  background-image: radial-gradient(62% 62% at 30% 26%, rgb(var(--retire-glow-rgb) / .22), transparent 70%);
-}
-.skin-sample[data-s='literati'] {
-  border-radius: 0;
-  box-shadow: inset 0 0 0 2px var(--retire-surface);
-  border-color: var(--retire-text-3);
-  background-image: repeating-linear-gradient(45deg, rgba(90, 80, 60, .07) 0 1px, transparent 1px 3px);
-}
+html[data-mode='dark'] .login-card .box-tip .el-icon { color: rgb(var(--retire-glow-rgb)); }
+html[data-mode='dark'] .login-card .box-links a { color: #dbe8f6; }
+html[data-mode='dark'] .login-card .box-links a:hover { color: rgb(var(--retire-glow-rgb)); }
 
 /* ================= 动效：浮现 ================= */
 @keyframes retire-float-in {
@@ -399,6 +379,26 @@ html[data-palette='tech'] .login-card .el-input__inner::placeholder { color: rgb
 /* 通用交互：可点卡片轻抬 */
 .is-lift { transition: transform .18s var(--retire-ease), box-shadow .18s var(--retire-ease); }
 .is-lift:hover { transform: translateY(-2px); box-shadow: var(--retire-shadow-md); }
+
+/* ================= 动效强度轴 =================
+   关闭：直接掐断；平缓 / 轻快：用 --ui-motion-scale 等比缩放现有节奏。
+   标准不写规则，保持各组件原本的时长。 */
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation-duration: .001ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: .001ms !important;
+}
+html[data-motion='calm'] *,
+html[data-motion='calm'] *::before,
+html[data-motion='calm'] *::after,
+html[data-motion='lively'] *,
+html[data-motion='lively'] *::before,
+html[data-motion='lively'] *::after {
+  animation-duration: calc(.28s * var(--ui-motion-scale)) !important;
+  transition-duration: calc(.24s * var(--ui-motion-scale)) !important;
+}
 
 /* 尊重系统「减弱动效」设置 */
 @media (prefers-reduced-motion: reduce) {

@@ -11,8 +11,8 @@
       <div class="brand-row">
         <img class="brand-logo-img" src="/logo.svg" alt="Logo" />
         <div class="brand-text">
-          <h2>前端框架</h2>
-          <p>通用管理后台 · 基础模板</p>
+          <h2>企业内部信息管理平台</h2>
+          <p>K科技 · 演示环境</p>
         </div>
       </div>
       <div class="header-side">简洁 · 稳定 · 易用 · 可扩展</div>
@@ -21,12 +21,12 @@
     <!-- 主体 -->
     <main class="login-main">
       <div class="hero-text">
-        <h1>开箱即用，专注业务</h1>
-        <p class="hero-sub">登录鉴权 · 动态路由 · 主题引擎 · 通用组件</p>
+        <h1>一个平台，打通企业信息</h1>
+        <p class="hero-sub">人事 · 行政 · 协同 · 数据，一个工作台全部搞定</p>
         <ul class="hero-points">
-          <li><span class="dot" />统一请求封装与 RSA 加密登录</li>
-          <li><span class="dot" />后端驱动菜单与权限指令控制</li>
-          <li><span class="dot" />多套配色主题，一键切换</li>
+          <li><span class="dot" />员工、公告、审批与附件统一入口</li>
+          <li><span class="dot" />角色权限精细到按钮，数据安全可控</li>
+          <li><span class="dot" />多套主题外观，随时切换适配场景</li>
         </ul>
       </div>
 

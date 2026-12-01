@@ -1,7 +1,7 @@
 <template>
   <div class="sidebar">
     <div class="logo">
-      <span class="logo-text">前端框架</span>
+      <span class="logo-text">企业信息平台</span>
     </div>
     <el-menu
       :default-active="activeMenu"
