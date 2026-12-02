@@ -66,8 +66,11 @@
       </div>
 
       <footer class="fw-foot">
-        <span class="fw-foot-tip"><i class="fw-pulse-dot"></i>改动自动保存 · 拖动标题栏可移动</span>
-        <el-button link type="primary" size="small" @click="openFullPage">打开完整预览页</el-button>
+        <span class="fw-foot-tip"><i class="fw-pulse-dot"></i>改动自动保存</span>
+        <span class="fw-foot-actions">
+          <el-button type="primary" size="small" :loading="ejecting" @click="onEject">导出成品</el-button>
+          <el-button link type="primary" size="small" @click="openFullPage">完整页</el-button>
+        </span>
       </footer>
     </section>
   </teleport>
@@ -80,6 +83,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close, MagicStick, Minus, Rank, RefreshLeft, Setting } from '@element-plus/icons-vue'
 import { useFloatWindowStore } from '@/store/modules/floatWindow'
 import { useSettingsStore } from '@/store/modules/settings'
+import { useEject } from '@/generator/useEject'
 import SettingsPanel from './SettingsPanel.vue'
 
 defineOptions({ name: 'FloatingSettings' })
@@ -89,6 +93,7 @@ const settings = useSettingsStore()
 const router = useRouter()
 const winRef = ref(null)
 const magicSpin = ref(false)
+const { ejecting, eject } = useEject()
 let spinTimer = null
 /** 收起/关闭前的退场状态：由 JS 计时收尾，避免动画事件缺失时窗口残留 */
 const closing = ref(false)
@@ -297,6 +302,10 @@ async function onReset() {
   }
   settings.reset()
   ElMessage.success('已恢复默认配置')
+}
+
+async function onEject() {
+  await eject(settings.config)
 }
 
 function openFullPage() {
@@ -700,6 +709,12 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+.fw-foot-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 .fw-pulse-dot {
   width: 6px;

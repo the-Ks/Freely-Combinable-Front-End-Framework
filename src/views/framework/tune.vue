@@ -9,6 +9,7 @@
       <div class="tune-head-actions">
         <el-tag v-if="settings.activeScheme" size="small" effect="plain">{{ settings.activeScheme.name }}</el-tag>
         <el-tag v-else size="small" effect="plain" type="info">自定义组合</el-tag>
+        <el-button size="small" type="primary" :loading="ejecting" @click="onEject">导出成品</el-button>
         <el-button size="small" type="primary" plain @click="openFloating">
           <el-icon><Setting /></el-icon>悬浮窗调节
         </el-button>
@@ -79,7 +80,9 @@
                   <div v-for="n in 3" :key="n" class="pv-tr">
                     <span class="pv-cell"><i class="pv-ph" style="width: 78%"></i></span>
                     <span class="pv-cell">
-                      <el-tag size="small" :type="n === 2 ? 'warning' : 'success'">{{ n === 2 ? '待处理' : '已完成' }}</el-tag>
+                      <el-tag size="small" :type="n === 2 ? 'warning' : 'success'">{{
+                        n === 2 ? '待处理' : '已完成'
+                      }}</el-tag>
                     </span>
                     <span class="pv-cell"><i class="pv-ph" style="width: 62%"></i></span>
                     <span class="pv-cell"><i class="pv-ph" style="width: 40%"></i></span>
@@ -126,12 +129,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { MagicStick, Setting } from '@element-plus/icons-vue'
 import { useSettingsStore, useFloatWindowStore } from '@/store'
+import { useEject } from '@/generator/useEject'
 import SettingsPanel from '@/components/FrameworkSettings/SettingsPanel.vue'
 
 const route = useRoute()
 const router = useRouter()
 const settings = useSettingsStore()
 const fw = useFloatWindowStore()
+const { ejecting, eject } = useEject()
 
 const TABS = ['modules', 'layout', 'palette', 'theme', 'typography', 'advanced']
 const activeTab = ref(TABS.includes(route.query.tab) ? route.query.tab : 'modules')
@@ -148,6 +153,10 @@ function openFloating() {
 function onRandomize() {
   settings.randomize()
   ElMessage.success('已生成一组随机搭配')
+}
+
+async function onEject() {
+  await eject(settings.config)
 }
 
 async function confirmReset() {
@@ -179,8 +188,11 @@ async function confirmReset() {
 /* ---------- 页头 ---------- */
 .tune-head {
   flex-shrink: 0;
-  display: flex; align-items: flex-end; justify-content: space-between;
-  gap: 14px; padding-bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
 }
 .tune-head-text h2 {
   margin: 0;
@@ -194,11 +206,17 @@ async function confirmReset() {
   font-size: calc(12px * var(--ui-font-scale));
   color: var(--retire-text-2);
 }
-.tune-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tune-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 
 /* ---------- 两栏 ---------- */
 .tune-body {
-  flex: 1; min-height: 0;
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 372px minmax(0, 1fr);
   gap: 14px;
@@ -206,7 +224,8 @@ async function confirmReset() {
 
 .tune-panel {
   min-height: 0;
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--retire-panel-border-color);
   border-radius: var(--retire-panel-radius);
   background: var(--retire-surface);
@@ -225,17 +244,24 @@ async function confirmReset() {
   color: var(--retire-text-1);
 }
 .tune-panel-sub {
-  display: block; margin-top: 3px;
+  display: block;
+  margin-top: 3px;
   font-size: calc(10.5px * var(--ui-font-scale));
   color: var(--retire-text-3);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.tune-panel-body { flex: 1; min-height: 0; }
+.tune-panel-body {
+  flex: 1;
+  min-height: 0;
+}
 
 /* ---------- 预览 ---------- */
 .tune-preview {
   min-height: 0;
-  display: flex; flex-direction: column;
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--retire-panel-border-color);
   border-radius: var(--retire-panel-radius);
   background: var(--retire-bg);
@@ -244,17 +270,37 @@ async function confirmReset() {
 }
 .preview-bar {
   flex-shrink: 0;
-  display: flex; align-items: baseline; gap: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   padding: 12px 16px 8px;
   border-bottom: 1px dashed var(--retire-border);
 }
-.preview-bar-title { font-size: calc(13px * var(--ui-font-scale)); font-weight: 600; color: var(--retire-text-1); }
-.preview-bar-sub { font-size: calc(10.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.preview-bar-title {
+  font-size: calc(13px * var(--ui-font-scale));
+  font-weight: 600;
+  color: var(--retire-text-1);
+}
+.preview-bar-sub {
+  font-size: calc(10.5px * var(--ui-font-scale));
+  color: var(--retire-text-3);
+}
 
-.preview-scroll { flex: 1; min-height: 0; overflow: auto; }
-.pv-stage { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.preview-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.pv-stage {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
-.pv-pagehead { padding: 2px 2px 0; }
+.pv-pagehead {
+  padding: 2px 2px 0;
+}
 .pv-title {
   font-family: var(--retire-font-title);
   letter-spacing: var(--retire-title-ls);
@@ -262,7 +308,11 @@ async function confirmReset() {
   font-weight: 700;
   color: var(--retire-text-1);
 }
-.pv-sub { margin-top: 6px; font-size: calc(12px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.pv-sub {
+  margin-top: 6px;
+  font-size: calc(12px * var(--ui-font-scale));
+  color: var(--retire-text-3);
+}
 
 .pv-card {
   padding: 12px 14px;
@@ -271,75 +321,122 @@ async function confirmReset() {
   background: var(--retire-surface);
 }
 .pv-card-head {
-  display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px; margin-bottom: 10px;
-  font-size: calc(12px * var(--ui-font-scale)); font-weight: 600; color: var(--retire-text-1);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: calc(12px * var(--ui-font-scale));
+  font-weight: 600;
+  color: var(--retire-text-1);
 }
-.pv-card-sub { font-weight: 400; font-size: calc(10.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.pv-card-sub {
+  font-weight: 400;
+  font-size: calc(10.5px * var(--ui-font-scale));
+  color: var(--retire-text-3);
+}
 
-.pv-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.pv-input { width: 130px; }
+.pv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pv-input {
+  width: 130px;
+}
 
 /* 统计卡：复用全局 tone-1..8，能看到多色搭配是否协调 */
-.pv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
 .pv-stat {
-  display: flex; flex-direction: column; gap: 8px;
-  padding: 12px 14px; min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  min-height: 86px;
   border-radius: var(--retire-ui-radius-sm);
   color: var(--retire-on-tone-fg, var(--retire-icon-fg));
   text-shadow: var(--retire-on-tone-shadow);
 }
 .pv-ph {
-  display: block; height: 8px; border-radius: 3px;
-  background: currentColor; opacity: .42;
+  display: block;
+  height: 8px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.42;
 }
-.pv-ph-lg { height: 18px; opacity: .72; }
+.pv-ph-lg {
+  height: 18px;
+  opacity: 0.72;
+}
 
-.pv-two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 10px; }
+.pv-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 10px;
+}
 
 /* 表格：行高直接反映密度设置 */
-.pv-table { border-top: 1px solid var(--retire-border); }
+.pv-table {
+  border-top: 1px solid var(--retire-border);
+}
 .pv-tr {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) 88px minmax(0, 1fr) 64px;
-  align-items: center; gap: 8px;
+  align-items: center;
+  gap: 8px;
   padding: 8px 2px;
   border-bottom: 1px solid var(--retire-border);
   font-size: calc(12px * var(--ui-font-scale));
   color: var(--retire-text-2);
 }
-.pv-tr:last-child { border-bottom: 0; }
+.pv-tr:last-child {
+  border-bottom: 0;
+}
 .pv-th {
-  font-weight: 600; color: var(--retire-text-1);
+  font-weight: 600;
+  color: var(--retire-text-1);
   background: var(--retire-surface-2);
-  padding-left: 8px; padding-right: 8px;
+  padding-left: 8px;
+  padding-right: 8px;
   border-radius: 4px;
 }
-.pv-cell { min-width: 0; display: block; }
+.pv-cell {
+  min-width: 0;
+  display: block;
+}
 
 /* 图表：纯 CSS 柱，颜色取当前主色 */
 .pv-bars {
   height: 104px;
-  display: flex; align-items: flex-end; gap: 8px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
   padding: 0 2px;
   border-bottom: 1px solid var(--retire-border);
 }
 .pv-bars i {
   flex: 1;
   border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, rgb(var(--retire-glow-rgb) / .78), rgb(var(--retire-glow-rgb) / .26));
+  background: linear-gradient(180deg, rgb(var(--retire-glow-rgb) / 0.78), rgb(var(--retire-glow-rgb) / 0.26));
 }
 
 /* 文字层级 */
 .pv-h3 {
   font-family: var(--retire-font-title);
   font-size: calc(17px * var(--ui-font-scale));
-  font-weight: 700; color: var(--retire-text-1);
+  font-weight: 700;
+  color: var(--retire-text-1);
 }
 .pv-h4 {
   margin-top: 8px;
   font-size: calc(14px * var(--ui-font-scale));
-  font-weight: 600; color: var(--retire-text-1);
+  font-weight: 600;
+  color: var(--retire-text-1);
 }
 .pv-p {
   margin: 8px 0 0;
@@ -347,19 +444,40 @@ async function confirmReset() {
   line-height: var(--retire-line-height, 1.75);
   color: var(--retire-text-2);
 }
-.pv-note { margin-top: 10px; font-size: calc(11px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.pv-note {
+  margin-top: 10px;
+  font-size: calc(11px * var(--ui-font-scale));
+  color: var(--retire-text-3);
+}
 
 /* 窄屏：上下堆叠，面板限高，页面整体滚动 */
 @media (max-width: 1080px) {
-  .tune-page { height: auto; }
-  .tune-head { flex-direction: column; align-items: flex-start; }
-  .tune-body { grid-template-columns: minmax(0, 1fr); }
-  .tune-panel { max-height: 62vh; }
-  .tune-preview { min-height: 420px; }
-  .pv-two { grid-template-columns: minmax(0, 1fr); }
+  .tune-page {
+    height: auto;
+  }
+  .tune-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tune-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tune-panel {
+    max-height: 62vh;
+  }
+  .tune-preview {
+    min-height: 420px;
+  }
+  .pv-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 720px) {
-  .pv-stats { grid-template-columns: minmax(0, 1fr); }
-  .pv-tr { grid-template-columns: minmax(0, 1.2fr) 76px minmax(0, 1fr) 48px; }
+  .pv-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pv-tr {
+    grid-template-columns: minmax(0, 1.2fr) 76px minmax(0, 1fr) 48px;
+  }
 }
 </style>
