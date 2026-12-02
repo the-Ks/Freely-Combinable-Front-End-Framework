@@ -49,6 +49,10 @@ import QuickEntryWidget from '@/components/DashboardWidgets/QuickEntryWidget.vue
 import StatWidget from '@/components/DashboardWidgets/StatWidget.vue'
 import ChartWidget from '@/components/DashboardWidgets/ChartWidget.vue'
 import NoticeWidget from '@/components/DashboardWidgets/NoticeWidget.vue'
+import TodoWidget from '@/components/DashboardWidgets/TodoWidget.vue'
+import ScheduleWidget from '@/components/DashboardWidgets/ScheduleWidget.vue'
+import ProjectWidget from '@/components/DashboardWidgets/ProjectWidget.vue'
+import DocWidget from '@/components/DashboardWidgets/DocWidget.vue'
 import RecentWidget from '@/components/DashboardWidgets/RecentWidget.vue'
 import SystemWidget from '@/components/DashboardWidgets/SystemWidget.vue'
 import ThemeTipWidget from '@/components/DashboardWidgets/ThemeTipWidget.vue'
@@ -62,6 +66,10 @@ const widgetMap = {
   stats: StatWidget,
   chart: ChartWidget,
   notice: NoticeWidget,
+  todo: TodoWidget,
+  schedule: ScheduleWidget,
+  project: ProjectWidget,
+  docs: DocWidget,
   recent: RecentWidget,
   system: SystemWidget,
   themeTip: ThemeTipWidget
@@ -77,10 +85,28 @@ function onDrop(id) {
 </script>
 
 <style scoped>
-.widget-board { padding: 2px 0 16px; }
-.board-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.board-title { font-family: var(--retire-font-title); letter-spacing: var(--retire-title-ls); font-size: calc(18px * var(--ui-font-scale)); font-weight: 700; color: var(--retire-text-1); }
-.board-sub { margin-top: 4px; font-size: calc(11.5px * var(--ui-font-scale)); color: var(--retire-text-3); }
+.widget-board {
+  padding: 2px 0 16px;
+}
+.board-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.board-title {
+  font-family: var(--retire-font-title);
+  letter-spacing: var(--retire-title-ls);
+  font-size: calc(18px * var(--ui-font-scale));
+  font-weight: 700;
+  color: var(--retire-text-1);
+}
+.board-sub {
+  margin-top: 4px;
+  font-size: calc(11.5px * var(--ui-font-scale));
+  color: var(--retire-text-3);
+}
 
 .widget-grid {
   display: grid;
@@ -88,33 +114,69 @@ function onDrop(id) {
   gap: 14px;
   align-items: start;
 }
-.span-4 { grid-column: span 4; }
-.span-6 { grid-column: span 6; }
-.span-8 { grid-column: span 8; }
-.span-12 { grid-column: span 12; }
+.span-4 {
+  grid-column: span 4;
+}
+.span-6 {
+  grid-column: span 6;
+}
+.span-8 {
+  grid-column: span 8;
+}
+.span-12 {
+  grid-column: span 12;
+}
 
-.widget-wrap { position: relative; min-width: 0; transition: opacity .18s var(--retire-ease); }
-.widget-wrap.dragging { opacity: .45; }
-.widget-wrap :deep(.widget-card) { height: 100%; }
+.widget-wrap {
+  position: relative;
+  min-width: 0;
+  transition: opacity 0.18s var(--retire-ease);
+}
+.widget-wrap.dragging {
+  opacity: 0.45;
+}
+.widget-wrap :deep(.widget-card) {
+  height: 100%;
+}
 
 .widget-tools {
-  position: absolute; top: 10px; right: 10px;
-  opacity: 0; transition: opacity .16s var(--retire-ease);
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  opacity: 0;
+  transition: opacity 0.16s var(--retire-ease);
 }
 .widget-wrap:hover .widget-tools,
-.widget-tools:focus-within { opacity: 1; }
+.widget-tools:focus-within {
+  opacity: 1;
+}
 .widget-tools button {
-  width: 22px; height: 22px; padding: 0;
-  display: flex; align-items: center; justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--retire-border);
   border-radius: 50%;
   background: var(--retire-surface);
-  color: var(--retire-text-3); cursor: pointer;
+  color: var(--retire-text-3);
+  cursor: pointer;
 }
-.widget-tools button:hover { color: var(--el-color-danger); border-color: var(--el-color-danger); }
-.widget-tools:focus-visible { outline: 2px solid var(--retire-primary); outline-offset: 2px; }
+.widget-tools button:hover {
+  color: var(--el-color-danger);
+  border-color: var(--el-color-danger);
+}
+.widget-tools:focus-visible {
+  outline: 2px solid var(--retire-primary);
+  outline-offset: 2px;
+}
 
 @media (max-width: 1100px) {
-  .span-4, .span-6, .span-8 { grid-column: span 12; }
+  .span-4,
+  .span-6,
+  .span-8 {
+    grid-column: span 12;
+  }
 }
 </style>

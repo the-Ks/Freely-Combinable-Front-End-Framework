@@ -22,7 +22,10 @@ export const useFloatWindowStore = defineStore('floatWindow', {
     tab: typeof saved?.tab === 'string' ? saved.tab : 'modules',
     /** 左上角坐标；null = 首次按「右侧居中」自动计算 */
     x: typeof saved?.x === 'number' ? saved.x : null,
-    y: typeof saved?.y === 'number' ? saved.y : null
+    y: typeof saved?.y === 'number' ? saved.y : null,
+    /** 浮球左上角坐标；null = 默认停在右下角 */
+    ballX: typeof saved?.ballX === 'number' ? saved.ballX : null,
+    ballY: typeof saved?.ballY === 'number' ? saved.ballY : null
   }),
 
   actions: {
@@ -35,7 +38,9 @@ export const useFloatWindowStore = defineStore('floatWindow', {
             minimized: this.minimized,
             tab: this.tab,
             x: this.x,
-            y: this.y
+            y: this.y,
+            ballX: this.ballX,
+            ballY: this.ballY
           })
         )
       } catch (e) {
@@ -77,6 +82,12 @@ export const useFloatWindowStore = defineStore('floatWindow', {
     setPosition(x, y) {
       this.x = Math.round(x)
       this.y = Math.round(y)
+      this.persist()
+    },
+
+    setBallPosition(x, y) {
+      this.ballX = Math.round(x)
+      this.ballY = Math.round(y)
       this.persist()
     }
   }

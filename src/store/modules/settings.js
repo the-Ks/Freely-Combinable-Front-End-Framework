@@ -12,6 +12,9 @@ import {
   DENSITIES,
   MOTIONS,
   RADIUSES,
+  CONTENT_WIDTHS,
+  SIDEBAR_THEMES,
+  TAGS_STYLES,
   MODULE_REGISTRY,
   WIDGET_SPANS,
   SCHEMES,
@@ -72,10 +75,40 @@ const VALIDATORS = {
   mode: (v) => MODES.some((x) => x.id === v),
   density: (v) => DENSITIES.some((x) => x.id === v),
   motion: (v) => MOTIONS.some((x) => x.id === v),
-  radius: (v) => RADIUSES.some((x) => x.id === v)
+  radius: (v) => RADIUSES.some((x) => x.id === v),
+  contentWidth: (v) => CONTENT_WIDTHS.some((x) => x.id === v),
+  sidebarTheme: (v) => SIDEBAR_THEMES.some((x) => x.id === v),
+  tagsStyle: (v) => TAGS_STYLES.some((x) => x.id === v)
 }
 
-const SCHEME_KEYS = ['palette', 'font', 'skin', 'layout', 'mode', 'density', 'motion', 'radius', 'fontScale', 'radiusScale', 'primaryOverride', 'showBreadcrumb', 'showHomeButton', 'sidebarCollapsed', 'tagsView', 'modules']
+const SCHEME_KEYS = [
+  'palette',
+  'font',
+  'skin',
+  'layout',
+  'mode',
+  'density',
+  'motion',
+  'radius',
+  'fontScale',
+  'radiusScale',
+  'primaryOverride',
+  'showBreadcrumb',
+  'showHomeButton',
+  'sidebarCollapsed',
+  'tagsView',
+  'modules',
+  'sidebarWidth',
+  'sidebarTheme',
+  'headerHeight',
+  'menuAccordion',
+  'showMenuIcon',
+  'contentWidth',
+  'contentPad',
+  'tagsStyle',
+  'showFooter',
+  'showLogo'
+]
 
 function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)].id
@@ -118,6 +151,9 @@ export const useSettingsStore = defineStore('settings', {
         'data-density': c.density,
         'data-motion': c.motion,
         'data-radius': c.radius,
+        'data-sidebar-theme': c.sidebarTheme,
+        'data-tags-style': c.tagsStyle,
+        'data-menu-icon': c.showMenuIcon ? 'on' : 'off',
         'data-scheme': c.schemeId || 'custom'
       }
       Object.entries(attrs).forEach(([key, value]) => {
@@ -126,6 +162,12 @@ export const useSettingsStore = defineStore('settings', {
       })
       root.style.setProperty('--font-scale-user', String(c.fontScale))
       root.style.setProperty('--ui-radius-scale', String(c.radiusScale))
+      root.style.setProperty('--fw-sidebar-w', `${c.sidebarWidth || 220}px`)
+      root.style.setProperty('--fw-content-pad', `${c.contentPad || 0}px`)
+      root.style.setProperty('--fw-header-h', `${c.headerHeight || 64}px`)
+      const maxMap = { wide: '1600px', boxed: '1280px', narrow: '1080px' }
+      if (maxMap[c.contentWidth]) root.style.setProperty('--fw-content-max', maxMap[c.contentWidth])
+      else root.style.removeProperty('--fw-content-max')
 
       PRIMARY_VAR_NAMES.forEach((name) => root.style.removeProperty(name))
       if (c.primaryOverride) {
@@ -164,14 +206,30 @@ export const useSettingsStore = defineStore('settings', {
       this.commit()
     },
 
-    setPalette(id, persist = true) { this.setTheme('palette', id, persist) },
-    setFont(id, persist = true) { this.setTheme('font', id, persist) },
-    setSkin(id, persist = true) { this.setTheme('skin', id, persist) },
-    setLayout(id, persist = true) { this.setTheme('layout', id, persist) },
-    setMode(id, persist = true) { this.setTheme('mode', id, persist) },
-    setDensity(id, persist = true) { this.setTheme('density', id, persist) },
-    setMotion(id, persist = true) { this.setTheme('motion', id, persist) },
-    setRadius(id, persist = true) { this.setTheme('radius', id, persist) },
+    setPalette(id, persist = true) {
+      this.setTheme('palette', id, persist)
+    },
+    setFont(id, persist = true) {
+      this.setTheme('font', id, persist)
+    },
+    setSkin(id, persist = true) {
+      this.setTheme('skin', id, persist)
+    },
+    setLayout(id, persist = true) {
+      this.setTheme('layout', id, persist)
+    },
+    setMode(id, persist = true) {
+      this.setTheme('mode', id, persist)
+    },
+    setDensity(id, persist = true) {
+      this.setTheme('density', id, persist)
+    },
+    setMotion(id, persist = true) {
+      this.setTheme('motion', id, persist)
+    },
+    setRadius(id, persist = true) {
+      this.setTheme('radius', id, persist)
+    },
 
     setNumber(key, value, min, max, persist = true) {
       const n = Number(value)
@@ -181,8 +239,30 @@ export const useSettingsStore = defineStore('settings', {
       this.commit()
     },
 
-    setFontScale(value, persist = true) { this.setNumber('fontScale', value, 0.85, 1.4, persist) },
-    setRadiusScale(value, persist = true) { this.setNumber('radiusScale', value, 0.6, 1.8, persist) },
+    setFontScale(value, persist = true) {
+      this.setNumber('fontScale', value, 0.85, 1.4, persist)
+    },
+    setRadiusScale(value, persist = true) {
+      this.setNumber('radiusScale', value, 0.6, 1.8, persist)
+    },
+    setSidebarWidth(value, persist = true) {
+      this.setNumber('sidebarWidth', value, 180, 280, persist)
+    },
+    setContentPad(value, persist = true) {
+      this.setNumber('contentPad', value, 0, 32, persist)
+    },
+    setContentWidth(id, persist = true) {
+      this.setTheme('contentWidth', id, persist)
+    },
+    setSidebarTheme(id, persist = true) {
+      this.setTheme('sidebarTheme', id, persist)
+    },
+    setTagsStyle(id, persist = true) {
+      this.setTheme('tagsStyle', id, persist)
+    },
+    setHeaderHeight(value, persist = true) {
+      this.setNumber('headerHeight', value, 48, 76, persist)
+    },
 
     setToggle(key, value, persist = true) {
       if (!(key in this.config) || typeof value !== 'boolean') return
@@ -202,7 +282,9 @@ export const useSettingsStore = defineStore('settings', {
       this.commit()
     },
 
-    clearPrimary(persist = true) { this.setPrimary('', persist) },
+    clearPrimary(persist = true) {
+      this.setPrimary('', persist)
+    },
 
     /* ================= 模块编排 ================= */
 
@@ -308,9 +390,7 @@ export const useSettingsStore = defineStore('settings', {
      * tab 用于直接定位到某一组（modules / layout / palette / theme / typography / advanced）。
      */
     openSettings(tab = 'modules') {
-      import('./floatWindow')
-        .then(({ useFloatWindowStore }) => useFloatWindowStore().open(tab))
-        .catch(() => {})
+      import('./floatWindow').then(({ useFloatWindowStore }) => useFloatWindowStore().open(tab)).catch(() => {})
     },
 
     exportConfig() {

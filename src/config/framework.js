@@ -141,8 +141,22 @@ export const SKINS = [
 /** 老的三轴预设：继续给旧 API 用，不掺入布局等新轴 */
 export const PRESETS = [
   { id: 'classic', name: '原版红', desc: '原版色值，一点没动', palette: 'classic', font: 'rounded', skin: 'plain' },
-  { id: 'tech', name: '科技未来', desc: '深空网格 · 等宽数字 · 硬边磁贴', palette: 'tech', font: 'grotesk', skin: 'tech' },
-  { id: 'nature', name: '自然山野', desc: '草木多色 · 圆形图标 · 柔角', palette: 'nature', font: 'rounded', skin: 'organic' },
+  {
+    id: 'tech',
+    name: '科技未来',
+    desc: '深空网格 · 等宽数字 · 硬边磁贴',
+    palette: 'tech',
+    font: 'grotesk',
+    skin: 'tech'
+  },
+  {
+    id: 'nature',
+    name: '自然山野',
+    desc: '草木多色 · 圆形图标 · 柔角',
+    palette: 'nature',
+    font: 'rounded',
+    skin: 'organic'
+  },
   { id: 'ink', name: '古风', desc: '宣纸宋体 · 界格细线', palette: 'ink', font: 'serif', skin: 'literati' },
   { id: 'mist', name: '雾霭', desc: '莫兰迪多色 · 素净柔角', palette: 'mist', font: 'rounded', skin: 'plain' },
   { id: 'ocean', name: '学院蓝', desc: '门户底色 · 规整克制', palette: 'ocean', font: 'rounded', skin: 'plain' },
@@ -164,7 +178,35 @@ export const LAYOUTS = [
   { id: 'top', name: '顶部导航', desc: 'LOGO 与菜单都在顶栏，页面宽度最大化' },
   { id: 'sidebar', name: '经典侧栏', desc: '左侧树状菜单，顶栏只留面包屑与用户' },
   { id: 'rail', name: '图标导轨', desc: '左侧 64px 图标轨，悬停显示名称' },
-  { id: 'hybrid', name: '顶栏 + 侧栏', desc: '顶栏放品牌，侧栏放菜单，适合大型系统' }
+  { id: 'hybrid', name: '顶栏 + 侧栏', desc: '顶栏放品牌，侧栏放菜单，适合大型系统' },
+  { id: 'mix', name: '一级顶栏 + 二级侧栏', desc: '顶栏选一级模块，侧栏只放该模块的子菜单' },
+  { id: 'float', name: '悬浮壳层', desc: '顶栏悬浮成卡片，内容四周留白，轻量感强' },
+  { id: 'boxed', name: '居中容器', desc: '顶栏通栏，内容居中收窄，适合宽屏阅读' },
+  { id: 'focus', name: '沉浸内容', desc: '收起全部框架，只留内容区，适合专注操作与演示' }
+]
+
+/** 带侧栏的壳层：侧栏宽度、折叠等设置只对它们生效 */
+export const SIDEBAR_LAYOUTS = ['sidebar', 'hybrid', 'mix']
+
+/** 侧栏配色：深色底 / 浅色底 */
+export const SIDEBAR_THEMES = [
+  { id: 'dark', name: '深色', desc: '经典深底侧栏，菜单对比强' },
+  { id: 'light', name: '浅色', desc: '与顶栏同色系，整体更轻盈' }
+]
+
+/** 页签风格 */
+export const TAGS_STYLES = [
+  { id: 'card', name: '卡片', desc: '描边卡片，选中填色' },
+  { id: 'pill', name: '胶囊', desc: '圆角胶囊，选中实心' },
+  { id: 'line', name: '下划线', desc: '无边框，选中加下划线' }
+]
+
+/** 内容区宽度档位（fluid 表示跟随窗口铺满） */
+export const CONTENT_WIDTHS = [
+  { id: 'fluid', name: '流式', desc: '跟随窗口铺满，信息密度最高' },
+  { id: 'wide', name: '宽屏', desc: '最宽 1600px，超宽屏两侧留白' },
+  { id: 'boxed', name: '居中', desc: '最宽 1280px，大屏阅读舒适' },
+  { id: 'narrow', name: '窄栏', desc: '最宽 1080px，专注阅读' }
 ]
 
 export const MODES = [
@@ -202,14 +244,102 @@ export const WIDGET_SPANS = [
 /* ================= 工作台可选模块 ================= */
 
 export const MODULE_REGISTRY = [
-  { id: 'welcome', name: '欢迎头图', desc: '按当前配色渲染的品牌欢迎条', icon: 'House', defaultEnabled: true, defaultSpan: 12 },
-  { id: 'quick', name: '快捷入口', desc: '从动态菜单取前 6 个入口，点击直达', icon: 'Grid', defaultEnabled: true, defaultSpan: 12 },
-  { id: 'stats', name: '统计概览', desc: '4 张主题色卡片，展示关键指标', icon: 'DataLine', defaultEnabled: true, defaultSpan: 12 },
-  { id: 'chart', name: '趋势图表', desc: 'ECharts 折线图，自动跟随主题色板', icon: 'TrendCharts', defaultEnabled: true, defaultSpan: 8 },
-  { id: 'notice', name: '通知待办', desc: '演示通知流，可替换成业务接口', icon: 'Bell', defaultEnabled: true, defaultSpan: 4 },
-  { id: 'recent', name: '最近访问', desc: '自动记录访问过的菜单页面', icon: 'Clock', defaultEnabled: true, defaultSpan: 6 },
-  { id: 'system', name: '系统信息', desc: '版本、运行环境、当前配置摘要', icon: 'Monitor', defaultEnabled: true, defaultSpan: 6 },
-  { id: 'themeTip', name: '主题推荐', desc: '一键套用搭配好的整套方案', icon: 'MagicStick', defaultEnabled: true, defaultSpan: 12 }
+  {
+    id: 'welcome',
+    name: '欢迎头图',
+    desc: '按当前配色渲染的品牌欢迎条',
+    icon: 'House',
+    defaultEnabled: true,
+    defaultSpan: 12
+  },
+  {
+    id: 'quick',
+    name: '快捷入口',
+    desc: '从动态菜单取前 6 个入口，点击直达',
+    icon: 'Grid',
+    defaultEnabled: true,
+    defaultSpan: 12
+  },
+  {
+    id: 'stats',
+    name: '统计概览',
+    desc: '4 张主题色卡片，展示关键指标',
+    icon: 'DataLine',
+    defaultEnabled: true,
+    defaultSpan: 12
+  },
+  {
+    id: 'chart',
+    name: '趋势图表',
+    desc: 'ECharts 折线图，自动跟随主题色板',
+    icon: 'TrendCharts',
+    defaultEnabled: true,
+    defaultSpan: 8
+  },
+  {
+    id: 'notice',
+    name: '通知待办',
+    desc: '演示通知流，可替换成业务接口',
+    icon: 'Bell',
+    defaultEnabled: true,
+    defaultSpan: 4
+  },
+  {
+    id: 'todo',
+    name: '待办清单',
+    desc: '勾选式任务清单，顶部显示完成进度',
+    icon: 'Checked',
+    defaultEnabled: true,
+    defaultSpan: 4
+  },
+  {
+    id: 'schedule',
+    name: '今日日程',
+    desc: '时间轴展示当天的会议与提醒',
+    icon: 'Calendar',
+    defaultEnabled: true,
+    defaultSpan: 4
+  },
+  {
+    id: 'project',
+    name: '项目进度',
+    desc: '在建项目的完成度与负责人',
+    icon: 'PieChart',
+    defaultEnabled: true,
+    defaultSpan: 4
+  },
+  {
+    id: 'recent',
+    name: '最近访问',
+    desc: '自动记录访问过的菜单页面',
+    icon: 'Clock',
+    defaultEnabled: true,
+    defaultSpan: 6
+  },
+  {
+    id: 'docs',
+    name: '常用文档',
+    desc: '制度与模板的快捷入口',
+    icon: 'Document',
+    defaultEnabled: true,
+    defaultSpan: 6
+  },
+  {
+    id: 'system',
+    name: '系统信息',
+    desc: '版本、运行环境、当前配置摘要',
+    icon: 'Monitor',
+    defaultEnabled: true,
+    defaultSpan: 6
+  },
+  {
+    id: 'themeTip',
+    name: '主题推荐',
+    desc: '一键套用搭配好的整套方案',
+    icon: 'MagicStick',
+    defaultEnabled: true,
+    defaultSpan: 12
+  }
 ]
 
 /* ================= 整套方案 ================= */
@@ -231,10 +361,20 @@ export const SCHEMES = [
     desc: '顶部导航 + 雾霭灰 + 舒适密度，业务系统默认选择',
     icon: 'House',
     config: {
-      layout: 'top', palette: 'mist', font: 'rounded', skin: 'plain',
-      mode: 'light', density: 'cozy', radius: 'soft', motion: 'normal',
-      fontScale: 1, radiusScale: 1, primaryOverride: '',
-      showBreadcrumb: true, showHomeButton: true, sidebarCollapsed: false,
+      layout: 'top',
+      palette: 'mist',
+      font: 'rounded',
+      skin: 'plain',
+      mode: 'light',
+      density: 'cozy',
+      radius: 'soft',
+      motion: 'normal',
+      fontScale: 1,
+      radiusScale: 1,
+      primaryOverride: '',
+      showBreadcrumb: true,
+      showHomeButton: true,
+      sidebarCollapsed: false,
       modules: ALL_MODULES
     }
   },
@@ -244,10 +384,20 @@ export const SCHEMES = [
     desc: '深色 + 深空蓝 + 全局图表，适合大屏与监控',
     icon: 'DataLine',
     config: {
-      layout: 'rail', palette: 'tech', font: 'grotesk', skin: 'tech',
-      mode: 'dark', density: 'compact', radius: 'soft', motion: 'calm',
-      fontScale: 1, radiusScale: 1, primaryOverride: '',
-      showBreadcrumb: true, showHomeButton: true, sidebarCollapsed: false,
+      layout: 'rail',
+      palette: 'tech',
+      font: 'grotesk',
+      skin: 'tech',
+      mode: 'dark',
+      density: 'compact',
+      radius: 'soft',
+      motion: 'calm',
+      fontScale: 1,
+      radiusScale: 1,
+      primaryOverride: '',
+      showBreadcrumb: true,
+      showHomeButton: true,
+      sidebarCollapsed: false,
       modules: modulesOf(['welcome', 'stats', 'chart', 'system', 'recent'])
     }
   },
@@ -257,10 +407,20 @@ export const SCHEMES = [
     desc: '侧栏 + 宣纸墨 + 宋体古籍，适合内容与说明站',
     icon: 'Reading',
     config: {
-      layout: 'sidebar', palette: 'ink', font: 'serif', skin: 'literati',
-      mode: 'light', density: 'relaxed', radius: 'soft', motion: 'calm',
-      fontScale: 1, radiusScale: 1, primaryOverride: '',
-      showBreadcrumb: true, showHomeButton: true, sidebarCollapsed: false,
+      layout: 'sidebar',
+      palette: 'ink',
+      font: 'serif',
+      skin: 'literati',
+      mode: 'light',
+      density: 'relaxed',
+      radius: 'soft',
+      motion: 'calm',
+      fontScale: 1,
+      radiusScale: 1,
+      primaryOverride: '',
+      showBreadcrumb: true,
+      showHomeButton: true,
+      sidebarCollapsed: false,
       modules: modulesOf(['welcome', 'quick', 'notice', 'themeTip'])
     }
   },
@@ -270,10 +430,20 @@ export const SCHEMES = [
     desc: '图标导轨 + 紧凑密度 + 学院蓝，专注效率',
     icon: 'Clock',
     config: {
-      layout: 'rail', palette: 'ocean', font: 'rounded', skin: 'plain',
-      mode: 'light', density: 'compact', radius: 'soft', motion: 'normal',
-      fontScale: 1, radiusScale: 1, primaryOverride: '',
-      showBreadcrumb: false, showHomeButton: true, sidebarCollapsed: false,
+      layout: 'rail',
+      palette: 'ocean',
+      font: 'rounded',
+      skin: 'plain',
+      mode: 'light',
+      density: 'compact',
+      radius: 'soft',
+      motion: 'normal',
+      fontScale: 1,
+      radiusScale: 1,
+      primaryOverride: '',
+      showBreadcrumb: false,
+      showHomeButton: true,
+      sidebarCollapsed: false,
       modules: modulesOf(['welcome', 'quick', 'stats', 'recent', 'system'])
     }
   },
@@ -283,10 +453,20 @@ export const SCHEMES = [
     desc: '有机形态 + 山野绿 + 宽松密度，亲和力强',
     icon: 'MagicStick',
     config: {
-      layout: 'hybrid', palette: 'nature', font: 'rounded', skin: 'organic',
-      mode: 'light', density: 'relaxed', radius: 'round', motion: 'lively',
-      fontScale: 1, radiusScale: 1, primaryOverride: '',
-      showBreadcrumb: true, showHomeButton: true, sidebarCollapsed: false,
+      layout: 'hybrid',
+      palette: 'nature',
+      font: 'rounded',
+      skin: 'organic',
+      mode: 'light',
+      density: 'relaxed',
+      radius: 'round',
+      motion: 'lively',
+      fontScale: 1,
+      radiusScale: 1,
+      primaryOverride: '',
+      showBreadcrumb: true,
+      showHomeButton: true,
+      sidebarCollapsed: false,
       modules: ALL_MODULES
     }
   },
@@ -296,10 +476,20 @@ export const SCHEMES = [
     desc: '学院蓝 + 大字号 + 无动效，投屏与适老化友好',
     icon: 'View',
     config: {
-      layout: 'top', palette: 'ocean', font: 'grotesk', skin: 'plain',
-      mode: 'light', density: 'relaxed', radius: 'soft', motion: 'off',
-      fontScale: 1.08, radiusScale: 1, primaryOverride: '',
-      showBreadcrumb: true, showHomeButton: true, sidebarCollapsed: false,
+      layout: 'top',
+      palette: 'ocean',
+      font: 'grotesk',
+      skin: 'plain',
+      mode: 'light',
+      density: 'relaxed',
+      radius: 'soft',
+      motion: 'off',
+      fontScale: 1.08,
+      radiusScale: 1,
+      primaryOverride: '',
+      showBreadcrumb: true,
+      showHomeButton: true,
+      sidebarCollapsed: false,
       modules: modulesOf(['welcome', 'quick', 'stats', 'system', 'themeTip'])
     }
   }
@@ -326,6 +516,16 @@ export function defaultConfig() {
     showBreadcrumb: true,
     showHomeButton: true,
     sidebarCollapsed: false,
+    sidebarWidth: 220,
+    sidebarTheme: 'dark',
+    headerHeight: 64,
+    menuAccordion: false,
+    showMenuIcon: true,
+    contentWidth: 'fluid',
+    contentPad: 0,
+    tagsStyle: 'card',
+    showFooter: false,
+    showLogo: true,
     tagsView: true,
     modules: ALL_MODULES.map((m) => ({ ...m })),
     recent: []
@@ -384,12 +584,20 @@ export function normalizeConfig(raw) {
     showBreadcrumb: typeof raw.showBreadcrumb === 'boolean' ? raw.showBreadcrumb : d.showBreadcrumb,
     showHomeButton: typeof raw.showHomeButton === 'boolean' ? raw.showHomeButton : d.showHomeButton,
     sidebarCollapsed: typeof raw.sidebarCollapsed === 'boolean' ? raw.sidebarCollapsed : d.sidebarCollapsed,
+    sidebarWidth: clamp(raw.sidebarWidth, 180, 280, d.sidebarWidth),
+    sidebarTheme: idOf(SIDEBAR_THEMES, raw.sidebarTheme, d.sidebarTheme),
+    headerHeight: clamp(raw.headerHeight, 48, 76, d.headerHeight),
+    menuAccordion: typeof raw.menuAccordion === 'boolean' ? raw.menuAccordion : d.menuAccordion,
+    showMenuIcon: typeof raw.showMenuIcon === 'boolean' ? raw.showMenuIcon : d.showMenuIcon,
+    contentWidth: idOf(CONTENT_WIDTHS, raw.contentWidth, d.contentWidth),
+    contentPad: clamp(raw.contentPad, 0, 32, d.contentPad),
+    tagsStyle: idOf(TAGS_STYLES, raw.tagsStyle, d.tagsStyle),
+    showFooter: typeof raw.showFooter === 'boolean' ? raw.showFooter : d.showFooter,
+    showLogo: typeof raw.showLogo === 'boolean' ? raw.showLogo : d.showLogo,
     tagsView: typeof raw.tagsView === 'boolean' ? raw.tagsView : d.tagsView,
     modules: normalizeModules(raw.modules),
     recent: Array.isArray(raw.recent)
-      ? raw.recent
-          .filter((x) => x && typeof x.path === 'string' && typeof x.title === 'string')
-          .slice(0, 8)
+      ? raw.recent.filter((x) => x && typeof x.path === 'string' && typeof x.title === 'string').slice(0, 8)
       : []
   }
 }

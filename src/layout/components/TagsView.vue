@@ -1,5 +1,11 @@
 <template>
-  <div v-if="views.length > 1" class="tags-view" role="tablist" aria-label="页签导航">
+  <div
+    v-if="views.length > 1"
+    class="tags-view"
+    :class="`style-${settings.config.tagsStyle}`"
+    role="tablist"
+    aria-label="页签导航"
+  >
     <div class="tags-scroll" ref="scrollRef">
       <button
         v-for="v in views"
@@ -20,12 +26,7 @@
     </div>
 
     <!-- 右键菜单 -->
-    <div
-      v-if="menu.visible"
-      class="tag-menu"
-      :style="{ left: menu.x + 'px', top: menu.y + 'px' }"
-      @click.stop
-    >
+    <div v-if="menu.visible" class="tag-menu" :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @click.stop>
       <button class="tag-menu-item" @click="refreshCurrent">刷新当前页</button>
       <button class="tag-menu-item" @click="closeCurrent(menu.view)">关闭当前页</button>
       <button class="tag-menu-item" @click="closeOthers(menu.view)">关闭其他</button>
@@ -38,7 +39,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useTagsViewStore } from '@/store'
+import { useTagsViewStore, useSettingsStore } from '@/store'
 import { bumpRenderKey } from '@/composables/useRenderKey'
 
 defineOptions({ name: 'TagsView' })
@@ -46,6 +47,7 @@ defineOptions({ name: 'TagsView' })
 const route = useRoute()
 const router = useRouter()
 const tags = useTagsViewStore()
+const settings = useSettingsStore()
 
 /** 只有一个固定标签时不渲染，避免顶栏下面空一条 */
 const views = computed(() => tags.visited)
@@ -180,7 +182,10 @@ watch(
   font-size: calc(12px * var(--ui-font-scale));
   cursor: pointer;
   white-space: nowrap;
-  transition: color .16s var(--retire-ease), border-color .16s var(--retire-ease), background-color .16s var(--retire-ease);
+  transition:
+    color 0.16s var(--retire-ease),
+    border-color 0.16s var(--retire-ease),
+    background-color 0.16s var(--retire-ease);
 }
 .tag:hover {
   color: var(--retire-primary-dark);
@@ -198,6 +203,45 @@ watch(
   border-radius: 50%;
   background: var(--retire-primary);
 }
+
+/* 页签风格：胶囊 / 下划线（overrides 上面的卡片样式） */
+.tags-view.style-pill .tag {
+  border-radius: 999px;
+  border-color: transparent;
+  background: var(--retire-surface-2);
+}
+.tags-view.style-pill .tag.active {
+  background: var(--retire-primary);
+  border-color: var(--retire-primary);
+  color: #fff;
+}
+.tags-view.style-pill .tag.active .tag-dot {
+  background: #fff;
+}
+
+.tags-view.style-line {
+  border-bottom-color: var(--retire-border);
+}
+.tags-view.style-line .tag {
+  height: 100%;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--retire-text-2);
+}
+.tags-view.style-line .tag:hover {
+  color: var(--retire-primary-dark);
+  background: transparent;
+}
+.tags-view.style-line .tag.active {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--retire-primary);
+  border-radius: 0;
+  color: var(--retire-primary-dark);
+  font-weight: 600;
+}
 .tag-menu {
   position: fixed;
   z-index: 3000;
@@ -206,7 +250,7 @@ watch(
   border: 1px solid var(--retire-border);
   border-radius: 8px;
   background: var(--retire-surface);
-  box-shadow: var(--retire-shadow-md, 0 8px 24px rgba(31, 52, 84, .14));
+  box-shadow: var(--retire-shadow-md, 0 8px 24px rgba(31, 52, 84, 0.14));
 }
 .tag-menu-item {
   display: block;
