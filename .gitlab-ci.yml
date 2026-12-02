@@ -1,17 +1,24 @@
- stages:
+stages:
   - lint
   - test
   - build
 
 variables:
   GIT_STRATEGY: fetch
+  # CI 中无需安装 git hooks，避免 prepare 阶段执行 husky 失败
+  HUSKY: '0'
+
+default:
+  image: node:20-alpine
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - node_modules/
 
 lint:
   stage: lint
-  image: node:20-alpine
-  cache:
-    paths:
-      - node_modules/
   script:
     - npm ci
     - npm run lint
@@ -21,10 +28,6 @@ lint:
 
 test:
   stage: test
-  image: node:20-alpine
-  cache:
-    paths:
-      - node_modules/
   script:
     - npm ci
     - npm run test
@@ -34,10 +37,6 @@ test:
 
 build:
   stage: build
-  image: node:20-alpine
-  cache:
-    paths:
-      - node_modules/
   script:
     - npm ci
     - npm run build
